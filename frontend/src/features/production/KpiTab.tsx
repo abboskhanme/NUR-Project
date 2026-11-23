@@ -149,10 +149,13 @@ export default function KpiTab() {
   // Ishbay ish turi bor bo'limlargina ko'rsatiladi — masalan ofis xodimlariga ish
   // turi kiritilmagan bo'lsa, ular bo'sh qatorlar bilan jadvalni to'ldirmaydi.
   // Yozuvi bor xodim esa baribir ko'rinadi (pastdagi dayRows / monthRows).
+  // Hali birorta ish turi bo'lmasa — hamma xodim ko'rinadi (sahifa bo'sh qolmasin).
+  const allEmployees = useMemo(() => empQ.data ?? [], [empQ.data]);
   const employees = useMemo(() => {
     const depts = new Set(rates.map((r) => r.department_type));
-    return (empQ.data ?? []).filter((e) => depts.has(deptOf(e.department_type)));
-  }, [empQ.data, rates]);
+    if (depts.size === 0) return allEmployees;
+    return allEmployees.filter((e) => depts.has(deptOf(e.department_type)));
+  }, [allEmployees, rates]);
 
   function refresh() {
     qc.invalidateQueries({ queryKey: ['kpi-entries'] });
@@ -541,7 +544,7 @@ export default function KpiTab() {
       {addOpen && (
         <PieceWorkModal
           defaultDate={view === 'day' ? day : isoDate(now)}
-          employees={employees}
+          employees={allEmployees}
           rates={rates.filter((r) => r.status === 'active')}
           onClose={() => setAddOpen(false)}
           onSaved={(d) => { setAddOpen(false); refresh(); if (view === 'day') setDay(d); }}
