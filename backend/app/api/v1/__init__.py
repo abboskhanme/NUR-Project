@@ -25,6 +25,7 @@ from app.api.v1 import (
     targets,
     shipping,
     production,
+    piecework,
     goals,
     leads,
     system_settings,
@@ -52,6 +53,7 @@ api_router.include_router(debts.router, prefix="/debts", tags=["Debts / Bizning 
 api_router.include_router(targets.router, prefix="/targets", tags=["Targets / Maqsadlar"])
 api_router.include_router(shipping.router, prefix="/shipping", tags=["Shipping / Yuk chiqarish"])
 api_router.include_router(production.router, prefix="/production", tags=["Production / Ishlab chiqarish"])
+api_router.include_router(piecework.router, prefix="/production/kpi", tags=["Production / Ishbay KPI"])
 api_router.include_router(goals.router, prefix="/goals", tags=["Goals / Oylik maqsadlar"])
 api_router.include_router(leads.router, prefix="/leads", tags=["Leads / Marketing"])
 api_router.include_router(leads.ingest_router, prefix="/leads", tags=["Leads / Marketing"])

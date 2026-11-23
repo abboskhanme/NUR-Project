@@ -12,6 +12,7 @@ import { formatDate } from '@/lib/format';
 import { usePermissions } from '@/lib/permissions';
 import ProductionModal, { Category, ProductionRecord } from '@/features/production/ProductionModal';
 import KotyolToWarehouseModal from '@/features/production/KotyolToWarehouseModal';
+import KpiTab from '@/features/production/KpiTab';
 
 interface DaySummary {
   production_date: string; kotyol: number; bunker: number; garelka: number; tana: number;
@@ -21,9 +22,9 @@ interface Summary {
   total_kotyol: number; total_bunker: number; total_garelka: number; total_tana: number;
 }
 
-type Tab = 'summary' | Category;
+type Tab = 'summary' | Category | 'kpi';
 
-const TAB_KEYS: Tab[] = ['summary', 'kotyol', 'bunker', 'garelka', 'tana'];
+const TAB_KEYS: Tab[] = ['summary', 'kotyol', 'bunker', 'garelka', 'tana', 'kpi'];
 
 const TAB_LABELS: Record<Tab, string> = {
   summary: "Kunlik hisobot",
@@ -31,6 +32,7 @@ const TAB_LABELS: Record<Tab, string> = {
   bunker: "Bunker",
   garelka: "Garelka",
   tana: "Ishlab chiqarishdan olib kelish",
+  kpi: "Ishbay / KPI",
 };
 
 const ADD_LABELS: Record<Category, string> = {
@@ -132,7 +134,7 @@ export default function ProductionPage() {
 
   // Ichki bo'limlar (kotyol/bunker/garelka/tana) ham xuddi hisobot kabi
   // tanlangan davr bo'yicha filtrlanadi — kunlik ko'rish uchun.
-  const category = tab === 'summary' ? null : tab;
+  const category = tab === 'summary' || tab === 'kpi' ? null : tab;
   const recordsQ = useQuery<ProductionRecord[]>({
     queryKey: ['prod-records', category, search, dateFrom, dateTo],
     queryFn: () => api.get('/production/records', {
@@ -271,7 +273,9 @@ export default function ProductionPage() {
         ))}
       </div>
 
-      {tab === 'summary' ? (
+      {tab === 'kpi' ? (
+        <KpiTab />
+      ) : tab === 'summary' ? (
         <Card title="Kunlik hisobot">
           {periodFilter}
 

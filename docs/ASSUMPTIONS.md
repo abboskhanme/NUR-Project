@@ -25,3 +25,6 @@ Decisions made without asking the user (question budget).
 - [2026-10-12] Brand2 backend workers -> 1 (NUR has 2) -> shared droplet, an empty new brand has little traffic; raise later if needed
 - [2026-10-12] Brand2 = "MIR", no domain yet -> served at mir.209-38-218-18.sslip.io (HTTPS via Caddy, DNS-free) -> bare IP http://209.38.218.18 is already NUR's second DOMAIN address; BRAND_APP_NAME/COMPANY/SHORT_NAME all "MIR" until the user gives a full name
 - [2026-10-12] Droplet is 1 GB RAM (~730 MB already in swap) -> MIR telegram-bot and wa-bridge put behind compose profile `bots` (off by default) -> they idle without tokens anyway; enable once tokens exist / droplet is resized
+- [2026-11-23] Ishbay/KPI: separate menu or HR? -> new "Ishbay / KPI" tab inside Ishlab chiqarish (`/production/kpi`, `production:*` perms) -> production manager keeps the daily log; HR already marks the Yig'uv group
+- [2026-11-23] KPI feeds HR salary? -> NO, standalone tally for now -> user: "hozircha oylikka ta'sir qilmasin"
+- [2026-11-23] Rate price change vs past days -> each entry stores its own unit_price; rates are archived, never deleted; wrong entries are voided (soft) -> past totals never shift

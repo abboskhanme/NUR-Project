@@ -41,6 +41,7 @@ from app.models.taminot import (
 from app.models.costing import CostingMaterial, ProductRecipe, ProductRecipeItem
 from app.models.shipping import Shipment
 from app.models.production import ProductionRecord
+from app.models.piecework import PieceRate, PieceWork
 from app.models.lead import Lead, LeadEvent
 from app.models.wa_bridge import ChannelPost
 from app.models.bot_menu import BotMenuImage, BotMenuItem
@@ -95,6 +96,8 @@ __all__ = [
     "ProductRecipeItem",
     "Shipment",
     "ProductionRecord",
+    "PieceRate",
+    "PieceWork",
     "Lead",
     "ChannelPost",
     "BotMenuItem",
