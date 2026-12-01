@@ -180,14 +180,16 @@ async def test_receipt_validation(client, db_engine, alerts):
     assert r.status_code == 422  # employee required
     r = await c.post(f"{API}/receipts", json={"source": "other", "lines": [{"product_id": a["id"], "qty": 1}]})
     assert r.status_code == 422  # note required
-    future = (date.today() + timedelta(days=3)).isoformat()
-    r = await c.post(f"{API}/receipts", json={"source": "other", "note": "x", "doc_date": future,
-                                              "lines": [{"product_id": a["id"], "qty": 1}]})
-    assert r.status_code == 422
+    # The date cannot be chosen: whatever is sent, a kirim is dated today
+    from app.services.ombor_service import today
+    for d in ((date.today() + timedelta(days=3)).isoformat(), (date.today() - timedelta(days=5)).isoformat()):
+        r = await c.post(f"{API}/receipts", json={"source": "other", "note": "x", "doc_date": d,
+                                                  "lines": [{"product_id": a["id"], "qty": 1}]})
+        assert r.status_code == 201 and r.json()["doc_date"] == today().isoformat()
     r = await c.post(f"{API}/receipts", json={"source": "return", "employee_id": str(emp),
                                               "lines": [{"product_id": a["id"], "qty": 2}]})
     assert r.status_code == 201 and r.json()["employee_name"] == "Ishchi Karim"
-    assert await _stock(c, a) == 2
+    assert await _stock(c, a) == 4
 
 
 async def test_issue_cannot_exceed_stock_and_names_the_employee(client, db_engine, alerts):

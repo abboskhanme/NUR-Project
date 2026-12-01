@@ -90,7 +90,7 @@ class ReceiptLineIn(BaseModel):
 
 class ReceiptCreate(BaseModel):
     client_uuid: Optional[uuid.UUID] = None   # idempotency key (one per opened form)
-    doc_date: Optional[date] = None
+    doc_date: Optional[date] = None           # IGNORED: a kirim is always dated today
     source: ReceiptSource
     supplier_id: Optional[uuid.UUID] = None
     employee_id: Optional[uuid.UUID] = None

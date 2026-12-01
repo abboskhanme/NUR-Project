@@ -573,7 +573,9 @@ async def create_receipt(payload: ReceiptCreate, user: CurrentUser, db: DB, bg: 
     started = await _require_live(db)
     if (dup := await _replayed(db, "receipt", OmborReceipt, payload.client_uuid)):
         return dup
-    doc_date = _check_date(payload.doc_date)
+    # Kirim is always dated TODAY (Tashkent) — no back/forward dating of a load;
+    # a date sent by the client is ignored.
+    doc_date = svc.today()
     if payload.source == "supplier" and not payload.supplier_id:
         raise HTTPException(422, "Yetkazib beruvchini tanlang")
     if payload.source == "return" and not payload.employee_id:

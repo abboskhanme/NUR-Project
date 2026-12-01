@@ -5,13 +5,12 @@ import { AlertTriangle, Camera, CheckCircle2, Paperclip, PackagePlus, Plus, Tras
 
 import { api } from '@/api/client';
 import { cn } from '@/lib/cn';
-import { formatDateTime, formatMoney, formatQty } from '@/lib/format';
+import { formatDate, formatDateTime, formatMoney, formatQty } from '@/lib/format';
 import Select from '@/components/ui/Select';
-import DateInput from '@/components/ui/DateInput';
 import { Field, QtyInput, Sheet } from './ui';
 import { LocalTile, NewProductSheet, PickedProduct, ProductPicker, UploadQueue, prepareFiles, type QueueItem } from './media';
 import {
-  ATTACH_ACCEPT, SOURCE_LABEL, errMsg, isNetworkError, isoDate, newUuid, parseQty,
+  ATTACH_ACCEPT, SOURCE_LABEL, errMsg, isImage, isNetworkError, newUuid, parseQty,
   type Doc, type LookupItem, type PendingLoad, type ReceiptSource, type StockRow,
 } from './types';
 
@@ -67,7 +66,6 @@ export default function ReceiptModal({ load, products, onClose, onSaved }: {
   const [source, setSource] = useState<ReceiptSource>('supplier');
   const [supplierId, setSupplierId] = useState(load?.supplier_id ?? '');
   const [employeeId, setEmployeeId] = useState('');
-  const [docDate, setDocDate] = useState(isoDate(new Date()));
   const [deliveredBy, setDeliveredBy] = useState('');
   const [note, setNote] = useState('');
   const [files, setFiles] = useState<File[]>([]);
@@ -126,6 +124,7 @@ export default function ReceiptModal({ load, products, onClose, onSaved }: {
   };
   const diffCount = lines.filter((l) => l.expected != null && l.qty !== '' && parseQty(l.qty) !== l.expected).length;
   const photoCount = files.length + lines.reduce((a, l) => a + l.files.length, 0);
+  const hasPhoto = files.some((f) => isImage(f.type)) || lines.some((l) => l.files.some((f) => isImage(f.type)));
 
   function choose(p: StockRow) {
     if (picking === 'new') setLines((ls) => [...ls, newLine(p.product_id)]);
@@ -142,6 +141,11 @@ export default function ReceiptModal({ load, products, onClose, onSaved }: {
     if (lines.some(lineError)) return toast.error('Har bir mahsulotning sonini kiriting');
     const badW = lines.find((l) => l.weight !== '' && Number.isNaN(parseQty(l.weight)));
     if (badW) return toast.error("Og'irlik noto'g'ri");
+    // Evidence is mandatory: at least one PHOTO (of the load or of a product line)
+    if (!hasPhoto) {
+      document.getElementById('kirim-evidence')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return toast.error("Kamida bitta rasm oling — yuk yoki mahsulot rasmi majburiy", { duration: 5000 });
+    }
     setSaving(true);
     try {
       const { data } = await api.post<Doc>('/ombor/receipts', {
@@ -149,7 +153,6 @@ export default function ReceiptModal({ load, products, onClose, onSaved }: {
         source: load ? 'supplier' : source,
         supplier_id: effSupplier || null,
         employee_id: !load && source === 'return' ? employeeId : null,
-        doc_date: docDate,
         delivered_by: deliveredBy.trim() || null,
         note: note.trim() || null,
         lines: lines.map((l) => ({
@@ -206,7 +209,7 @@ export default function ReceiptModal({ load, products, onClose, onSaved }: {
              footer={(
                <>
                  <div className="mr-auto self-center text-xs text-ink-soft">
-                   {lines.length} xil mahsulot · {photoCount} ta rasm/video
+                   {lines.length} xil mahsulot · <span className={hasPhoto ? '' : 'text-danger font-semibold'}>{photoCount} ta rasm/video</span>
                  </div>
                  <button className="btn-ghost" onClick={onClose} disabled={saving}>Bekor qilish</button>
                  <button className="btn-primary flex-1 sm:flex-none" disabled={saving} onClick={save}>
@@ -256,7 +259,10 @@ export default function ReceiptModal({ load, products, onClose, onSaved }: {
               </Field>
             )}
             <Field label="Sana">
-              <DateInput value={docDate} onChange={setDocDate} />
+              {/* Kirim is always today — the server sets it, it cannot be changed */}
+              <div className="input !bg-black/[0.03] text-ink-soft" title="Kirim sanasi avtomatik — bugun">
+                Bugun, {formatDate(new Date())}
+              </div>
             </Field>
           </div>
         )}
@@ -349,8 +355,14 @@ export default function ReceiptModal({ load, products, onClose, onSaved }: {
         </div>
 
         {/* ---- Evidence for the whole load ---- */}
-        <div className="rounded-card border border-black/10 p-3 space-y-2">
-          <div className="text-sm font-semibold">Yukning umumiy rasmi, videosi, nakladnoy</div>
+        <div id="kirim-evidence" className={cn('rounded-card border p-3 space-y-2',
+          tried && !hasPhoto ? 'border-danger bg-danger/5' : 'border-black/10')}>
+          <div className="text-sm font-semibold">
+            Yukning umumiy rasmi, videosi, nakladnoy
+            <span className={cn('ml-2 badge', hasPhoto ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger')}>
+              {hasPhoto ? 'Rasm bor ✓' : 'Kamida 1 ta rasm majburiy'}
+            </span>
+          </div>
           <p className="text-xs text-ink-soft">Mashina, ochilgan yuk, nakladnoy — isbot sifatida saqlanadi (video 150 MB gacha).</p>
           {files.length > 0 && (
             <div className="flex flex-wrap gap-2">
