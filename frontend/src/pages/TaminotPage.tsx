@@ -333,7 +333,7 @@ export default function TaminotPage() {
           <div className="min-w-0">
             <h1 className="text-xl sm:text-2xl font-bold">{meta.title}</h1>
             <p className="text-xs sm:text-sm text-ink-soft">
-              Yetkazib beruvchilar bo'yicha qarz, olib kelishlar va ombordagi aniq qoldiq
+              Yetkazib beruvchilar bo'yicha qarz, olib kelishlar va to'lovlar
             </p>
           </div>
         </div>
@@ -355,7 +355,8 @@ export default function TaminotPage() {
                 {CURRENCY_LABEL[c.currency] ?? c.currency}
               </div>
             )}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+            {/* Money only — the warehouse qoldiq lives in Ta'minot (kirim-chiqim) */}
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
               <KpiCard tone="primary" label="Olib kelingan"
                 value={formatMoney(c.total_purchased, c.currency)} icon={<PackagePlus size={18} />} />
               <KpiCard tone="success" label="To'langan"
@@ -363,8 +364,6 @@ export default function TaminotPage() {
               <KpiCard tone="danger" label="Qarz qoldiq"
                 value={formatMoney(c.total_balance, c.currency)} icon={<Coins size={18} />}
                 hint={c.with_debt_count ? `${c.with_debt_count} ta yetkazib beruvchi` : undefined} />
-              <KpiCard tone="neutral" label="Ombordagi qoldiq"
-                value={formatMoney(c.stock_value, c.currency)} icon={<Boxes size={18} />} />
             </div>
           </div>
         ))}
