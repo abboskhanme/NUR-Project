@@ -344,10 +344,17 @@ export function ProductPicker({ products, onPick, onClose, onCreate, hideStock }
   hideStock?: boolean;
 }) {
   const [q, setQ] = useState('');
+  const [sup, setSup] = useState('');
+  const suppliers = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const p of products) m.set(p.supplier_id, p.supplier_name ?? '—');
+    return [...m.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+  }, [products]);
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return products.filter((p) => !s || p.name.toLowerCase().includes(s) || (p.supplier_name ?? '').toLowerCase().includes(s));
-  }, [products, q]);
+    return products.filter((p) => (!sup || p.supplier_id === sup)
+      && (!s || p.name.toLowerCase().includes(s) || (p.supplier_name ?? '').toLowerCase().includes(s)));
+  }, [products, q, sup]);
   return (
     <Sheet title="Mahsulotni tanlang" icon={<Package size={18} />} onClose={onClose}>
       <div className="sticky -top-4 z-[1] bg-card pb-2 space-y-2">
@@ -356,6 +363,11 @@ export function ProductPicker({ products, onPick, onClose, onCreate, hideStock }
           <input autoFocus={!('ontouchstart' in window)} placeholder="Nomi bo'yicha qidirish..." value={q}
                  onChange={(e) => setQ(e.target.value)} className="bg-transparent outline-none flex-1 min-w-0" />
         </div>
+        {suppliers.length > 1 && (
+          <Select value={sup} onChange={setSup} allowEmpty emptyLabel="Barcha yetkazib beruvchilar"
+                  placeholder="Barcha yetkazib beruvchilar" searchable
+                  options={suppliers.map(([id, name]) => ({ value: id, label: name }))} />
+        )}
         {onCreate && (
           <button type="button" onClick={onCreate} className="btn-ghost border border-dashed border-primary/40 text-primary w-full">
             <Plus size={16} /> Ro'yxatda yo'q — yangi mahsulot qo'shish

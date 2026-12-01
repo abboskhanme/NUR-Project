@@ -625,6 +625,40 @@ async def test_nobody_undoes_their_own_document(client, db_engine, alerts):
     assert detail["created_by_id"] == str(clerk.id) and detail["status"] == "cancelled"
 
 
+async def test_one_batch_from_several_suppliers(client, db_engine, alerts):
+    """One kirim (partiya) may hold parts of different suppliers: pending purchases of
+    two suppliers + a part bought without a purchase — each line keeps its supplier."""
+    c, sp, a, b, _ = await _setup(client, db_engine)
+    sp2 = (await c.post(f"{TAM}/suppliers", json={"scope": "ichki", "name": "Kraska Savdo"})).json()
+    k = (await c.post(f"{TAM}/products", json={"scope": "ichki", "supplier_id": sp2["id"], "name": "Kraska",
+                                                "unit": "litr", "unit_price": 30000})).json()
+    await _buy(c, sp, [(a, 4)])
+    await _buy(c, sp2, [(k, 10)])
+    pend = (await c.get(f"{API}/pending")).json()
+    assert len(pend) == 2
+    lines = [{"product_id": ln["product_id"], "taminot_tx_id": ln["taminot_tx_id"], "qty": ln["qty"]}
+             for g in pend for ln in g["lines"]]
+    lines.append({"product_id": b["id"], "qty": 3})              # no purchase
+    r = await c.post(f"{API}/receipts", json={"source": "supplier", "lines": lines})
+    assert r.status_code == 201, r.text
+    rc = r.json()
+    assert set(rc["supplier_name"].split(", ")) == {"Metall", "Kraska Savdo"}
+    assert {ln["product_name"]: ln["supplier_name"] for ln in rc["lines"]} == {
+        "Nasos": "Metall", "Kraska": "Kraska Savdo", "List 3mm": "Metall"}
+    assert (await c.get(f"{API}/pending")).json() == []
+    assert await _stock(c, a) == 4 and await _stock(c, k) == 10 and await _stock(c, b) == 3
+    # Filtering receipts by a supplier finds the mixed batch
+    for s_ in (sp, sp2):
+        got = (await c.get(f"{API}/receipts", params={"supplier_id": s_["id"]})).json()
+        assert any(d["id"] == rc["id"] for d in got)
+    # A purchase line must still match its own product
+    await _buy(c, sp2, [(k, 1)])
+    tx = (await c.get(f"{API}/pending")).json()[0]["lines"][0]["taminot_tx_id"]
+    r = await c.post(f"{API}/receipts", json={"source": "supplier", "lines": [
+        {"product_id": a["id"], "taminot_tx_id": tx, "qty": 1}]})
+    assert r.status_code == 422
+
+
 def test_migration_module_loads():
     path = Path(__file__).resolve().parents[1] / "alembic/versions/20261202_01_ombor_kirim_chiqim.py"
     spec = importlib.util.spec_from_file_location("m20261202", path)

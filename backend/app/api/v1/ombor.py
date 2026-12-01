@@ -243,6 +243,7 @@ async def _docs_out(db: AsyncSession, doc_type: OwnerType, docs: list, with_line
         return []
     all_lines = [ln for d in docs for ln in d.lines]
     prods = await _products(db, [ln.product_id for ln in all_lines])
+    line_sup_names = await _supplier_names(db, [p.supplier_id for p in prods.values()])
     users = await _user_names(db, [x for d in docs for x in (
         d.created_by_id, d.cancelled_by_id, getattr(d, "confirmed_by_id", None))])
     emp_ids = [getattr(d, "employee_id", None) or getattr(d, "responsible_employee_id", None) for d in docs]
@@ -310,6 +311,7 @@ async def _docs_out(db: AsyncSession, doc_type: OwnerType, docs: list, with_line
                 lines_out.append(DocLineOut(
                     id=ln.id, product_id=ln.product_id,
                     product_name=p.name if p else "?", unit=p.unit if p else "",
+                    supplier_name=line_sup_names.get(p.supplier_id) if p else None,
                     qty=_f(qty), expected_qty=_f(expected) if expected is not None else None,
                     diff=_f(diff) if diff is not None else None,
                     unit_price=_f(ln.unit_price), currency=ln.currency, value=round(float(value), 2),
@@ -325,7 +327,10 @@ async def _docs_out(db: AsyncSession, doc_type: OwnerType, docs: list, with_line
             source=getattr(d, "source", None), purpose=getattr(d, "purpose", None),
             scope=getattr(d, "scope", None),
             supplier_id=getattr(d, "supplier_id", None),
-            supplier_name=sups.get(getattr(d, "supplier_id", None)),
+            supplier_name=sups.get(getattr(d, "supplier_id", None)) or (
+                ", ".join(sorted({line_sup_names.get(prods[ln.product_id].supplier_id, "")
+                                  for ln in d.lines if ln.product_id in prods} - {""})) or None
+                if getattr(d, "source", None) == "supplier" else None),
             employee_id=emp_id, employee_name=emp[0] if emp else None,
             delivered_by=getattr(d, "delivered_by", None),
             service_ticket_id=getattr(d, "service_ticket_id", None),
@@ -550,7 +555,10 @@ async def list_receipts(
     if source:
         q = q.where(OmborReceipt.source == source)
     if supplier_id:
-        q = q.where(OmborReceipt.supplier_id == supplier_id)
+        q = q.where(OmborReceipt.id.in_(
+            select(OmborReceiptLine.receipt_id)
+            .join(TaminotProduct, TaminotProduct.id == OmborReceiptLine.product_id)
+            .where(TaminotProduct.supplier_id == supplier_id)))
     if status:
         q = q.where(OmborReceipt.status == status)
     if product_id:
@@ -576,8 +584,8 @@ async def create_receipt(payload: ReceiptCreate, user: CurrentUser, db: DB, bg: 
     # Kirim is always dated TODAY (Tashkent) — no back/forward dating of a load;
     # a date sent by the client is ignored.
     doc_date = svc.today()
-    if payload.source == "supplier" and not payload.supplier_id:
-        raise HTTPException(422, "Yetkazib beruvchini tanlang")
+    # One kirim = one batch (partiya). A truck may bring parts of several suppliers:
+    # every line carries its own supplier (the product's); no doc-level supplier needed.
     if payload.source == "return" and not payload.employee_id:
         raise HTTPException(422, "Qaysi xodim qaytarganini tanlang")
     if payload.source == "other" and not (payload.note or "").strip():
@@ -587,14 +595,10 @@ async def create_receipt(payload: ReceiptCreate, user: CurrentUser, db: DB, bg: 
     employee = await _active_employee(db, payload.employee_id) if payload.employee_id else None
     if payload.source != "return":
         employee = None
-    supplier = None
-    if payload.supplier_id and payload.source == "supplier":
-        supplier = (await db.execute(select(TaminotSupplier).where(
-            TaminotSupplier.id == payload.supplier_id))).scalar_one_or_none()
-        if not supplier:
-            raise HTTPException(404, "Yetkazib beruvchi topilmadi")
-
     prods = await svc.lock_products(db, [ln.product_id for ln in payload.lines])
+    # Doc-level supplier = the only supplier of the lines (NULL when several)
+    line_sups = {p.supplier_id for p in prods.values()}
+    single_supplier = next(iter(line_sups)) if payload.source == "supplier" and len(line_sups) == 1 else None
 
     # Purchases being received: lock them so two omborchis cannot take the same one
     tx_ids = [ln.taminot_tx_id for ln in payload.lines if ln.taminot_tx_id]
@@ -619,7 +623,7 @@ async def create_receipt(payload: ReceiptCreate, user: CurrentUser, db: DB, bg: 
 
     rc = OmborReceipt(
         id=uuid.uuid4(), doc_date=doc_date, source=payload.source,
-        supplier_id=supplier.id if supplier else None,
+        supplier_id=single_supplier,
         employee_id=employee.id if employee else None,
         delivered_by=(payload.delivered_by or "").strip() or None,
         note=(payload.note or "").strip() or None, status="confirmed", created_by_id=user.id,
@@ -637,15 +641,13 @@ async def create_receipt(payload: ReceiptCreate, user: CurrentUser, db: DB, bg: 
         if ln.taminot_tx_id:
             tx = txs.get(ln.taminot_tx_id)
             if (not tx or tx.kind != "purchase" or tx.deleted_at is not None
-                    or tx.supplier_id != rc.supplier_id or tx.product_id != p.id
+                    or tx.supplier_id != p.supplier_id or tx.product_id != p.id
                     or tx.created_at < started):
                 raise HTTPException(422, f"«{p.name}»: xarid bu yukka tegishli emas")
             expected, price, currency = tx.qty, tx.unit_price, tx.currency or currency
         else:
             if p.deleted_at is not None:
                 raise HTTPException(422, f"«{p.name}» arxivda")
-            if supplier and p.supplier_id != supplier.id:
-                raise HTTPException(422, f"«{p.name}» boshqa yetkazib beruvchiga tegishli")
         line = OmborReceiptLine(
             id=uuid.uuid4(), receipt_id=rc.id, product_id=p.id, expected_qty=expected,
             qty=ln.qty, weight_kg=ln.weight_kg, unit_price=price, currency=currency,

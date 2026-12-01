@@ -111,19 +111,14 @@ export default function OmborPage() {
         </button>
       )}
 
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-3">
-        <Stat icon={<Warehouse size={18} />} label="Mahsulotlar" value={String(summary?.products ?? '—')}
-              sub={summary ? fmtTotals(summary.stock_value) : undefined} onClick={() => setTab('stock')} />
-        <Stat icon={<AlertTriangle size={18} />} label="Kam / tugagan" accent="text-warning"
-              value={summary ? `${summary.low} / ${summary.out}` : '—'} onClick={() => setTab('stock')} />
+      {/* Only the 3 figures that matter every day; the rest lives in the tabs */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <Stat icon={<PackagePlus size={18} />} label="Bugun kirim" value={String(summary?.receipts_today ?? '—')}
-              onClick={() => setTab('receipts')} />
+              accent="text-success" onClick={() => setTab('receipts')} />
         <Stat icon={<PackageMinus size={18} />} label="Bugun chiqim" value={String(summary?.issues_today ?? '—')}
-              onClick={() => setTab('issues')} />
-        <div className="col-span-2 lg:col-span-1">
-          <Stat icon={<ClipboardList size={18} />} label="Ochiq sanoq" value={String(summary?.draft_counts ?? '—')}
-                onClick={() => setTab('counts')} />
-        </div>
+              accent="text-danger" onClick={() => setTab('issues')} />
+        <Stat icon={<AlertTriangle size={18} />} label="Kam qolgan" accent={summary && (summary.low || summary.out) ? 'text-warning' : undefined}
+              value={summary ? String(summary.low + summary.out) : '—'} onClick={() => setTab('stock')} />
       </div>
 
       <Pills value={tab} onChange={setTab} items={[

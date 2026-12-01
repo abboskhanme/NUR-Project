@@ -11,7 +11,7 @@ import { usePermissions } from '@/lib/permissions';
 import Card from '@/components/ui/Card';
 import EmptyState from '@/components/ui/EmptyState';
 import Select from '@/components/ui/Select';
-import { DayHeader, MonthPicker, Sheet, Skeleton } from './ui';
+import { DayHeader, MonthPicker, Sheet, Skeleton, SummaryBar } from './ui';
 import {
   KIND_LABEL, fmtTotals, monthRange,
   type Movement, type TurnoverReport, type TurnoverRow,
@@ -65,12 +65,12 @@ export default function TurnoverTab({ onOpenDoc }: {
         )}
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
-        <Total label="Kirim" value={fmtTotals(data?.receipt_total)} cls="text-success" icon={<ArrowDownLeft size={16} />} />
-        <Total label="Chiqim" value={fmtTotals(data?.issue_total)} cls="text-danger" icon={<ArrowUpRight size={16} />} />
-        <Total label="Inventarizatsiya farqi" value={fmtTotals(data?.adjust_total)} cls="text-warning" icon={<Package size={16} />} />
-        <Total label="Davr oxiridagi qoldiq" value={fmtTotals(data?.closing_total)} icon={<Package size={16} />} />
-      </div>
+      <SummaryBar items={[
+        { label: 'Kirim', value: fmtTotals(data?.receipt_total), cls: 'text-success' },
+        { label: 'Chiqim', value: fmtTotals(data?.issue_total), cls: 'text-danger' },
+        { label: 'Oxirgi qoldiq', value: fmtTotals(data?.closing_total),
+          sub: data?.adjust_total.length ? `inventarizatsiya: ${fmtTotals(data.adjust_total)}` : undefined },
+      ]} />
 
       <Card>
         <div className="flex flex-wrap items-center gap-2 mb-3">

@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { AlertTriangle, Camera, CheckCircle2, Paperclip, PackagePlus, Plus, Trash2, Video } from 'lucide-react';
+import { AlertTriangle, Camera, CheckCircle2, Paperclip, PackagePlus, Plus, Trash2, Truck, Video } from 'lucide-react';
 
 import { api } from '@/api/client';
 import { cn } from '@/lib/cn';
@@ -64,7 +64,6 @@ export default function ReceiptModal({ load, products, onClose, onSaved }: {
 }) {
   const qc = useQueryClient();
   const [source, setSource] = useState<ReceiptSource>('supplier');
-  const [supplierId, setSupplierId] = useState(load?.supplier_id ?? '');
   const [employeeId, setEmployeeId] = useState('');
   const [deliveredBy, setDeliveredBy] = useState('');
   const [note, setNote] = useState('');
@@ -94,25 +93,41 @@ export default function ReceiptModal({ load, products, onClose, onSaved }: {
     queryFn: () => api.get('/ombor/lookups/employees').then((r) => r.data),
   });
 
-  const effSupplier = load ? load.supplier_id : (source === 'supplier' ? supplierId : '');
+  // One kirim = one batch; lines may come from different suppliers (each = its product's)
+  const { data: allPending = [] } = useQuery<PendingLoad[]>({
+    queryKey: ['ombor', 'pending'],
+    queryFn: () => api.get('/ombor/pending').then((r) => r.data),
+    enabled: source === 'supplier',
+  });
+  const usedTx = new Set(lines.map((l) => l.taminot_tx_id).filter(Boolean));
+  const otherLoads = allPending.filter((g) => g.lines.some((ln) => !usedTx.has(ln.taminot_tx_id)));
+  const [addingLoad, setAddingLoad] = useState(false);
+  function addLoad(g: PendingLoad) {
+    setLines((ls) => [...ls, ...g.lines.filter((ln) => !usedTx.has(ln.taminot_tx_id)).map((ln) => ({
+      key: ln.taminot_tx_id, product_id: ln.product_id, taminot_tx_id: ln.taminot_tx_id,
+      expected: ln.qty, qty: '', weight: '', note: '', files: [],
+    }))]);
+    setExtraLoads((x) => [...x, g]);
+    setAddingLoad(false);
+  }
+  const [extraLoads, setExtraLoads] = useState<PendingLoad[]>([]);
   const all = useMemo(() => [...products, ...extra.filter((e) => !products.some((p) => p.product_id === e.product_id))], [products, extra]);
   const byId = useMemo(() => {
     const m = new Map(all.map((p) => [p.product_id, p]));
-    for (const l of load?.lines ?? []) {
-      if (!m.has(l.product_id)) {
-        m.set(l.product_id, {
-          product_id: l.product_id, name: l.product_name, unit: l.unit, scope: load!.scope as StockRow["scope"],
-          supplier_id: load!.supplier_id, supplier_name: load!.supplier_name, qty: 0, min_qty: 0,
-          unit_price: l.unit_price, currency: l.currency, value: 0, status: 'none', moves: 0, archived: true,
-        });
+    for (const g of [...(load ? [load] : []), ...extraLoads]) {
+      for (const l of g.lines) {
+        if (!m.has(l.product_id)) {
+          m.set(l.product_id, {
+            product_id: l.product_id, name: l.product_name, unit: l.unit, scope: g.scope as StockRow['scope'],
+            supplier_id: g.supplier_id, supplier_name: g.supplier_name, qty: 0, min_qty: 0,
+            unit_price: l.unit_price, currency: l.currency, value: 0, status: 'none', moves: 0, archived: true,
+          });
+        }
       }
     }
     return m;
-  }, [all, load]);
-  const pickable = useMemo(
-    () => all.filter((p) => !p.archived && (!effSupplier || p.supplier_id === effSupplier)),
-    [all, effSupplier],
-  );
+  }, [all, load, extraLoads]);
+  const pickable = useMemo(() => all.filter((p) => !p.archived), [all]);
 
   const set = (key: string, patch: Partial<Line>) =>
     setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
@@ -134,7 +149,6 @@ export default function ReceiptModal({ load, products, onClose, onSaved }: {
 
   async function save() {
     setTried(true);
-    if (!load && source === 'supplier' && !supplierId) return toast.error('Yetkazib beruvchini tanlang');
     if (!load && source === 'return' && !employeeId) return toast.error('Kim qaytarganini tanlang');
     if (!load && source === 'other' && !note.trim()) return toast.error('Izoh yozing — qayerdan keldi?');
     if (lines.length === 0) return toast.error("Kamida bitta mahsulot qo'shing");
@@ -151,7 +165,7 @@ export default function ReceiptModal({ load, products, onClose, onSaved }: {
       const { data } = await api.post<Doc>('/ombor/receipts', {
         client_uuid: clientUuid,
         source: load ? 'supplier' : source,
-        supplier_id: effSupplier || null,
+        supplier_id: null,
         employee_id: !load && source === 'return' ? employeeId : null,
         delivered_by: deliveredBy.trim() || null,
         note: note.trim() || null,
@@ -203,7 +217,7 @@ export default function ReceiptModal({ load, products, onClose, onSaved }: {
 
   return (
     <>
-      <Sheet title={load ? `Yukni qabul qilish — ${load.supplier_name}` : 'Yangi kirim'}
+      <Sheet title={load ? `Kirim (partiya) — ${load.supplier_name}${extraLoads.length ? ` +${extraLoads.length}` : ''}` : 'Yangi kirim (partiya)'}
              icon={<PackagePlus size={18} />} onClose={onClose} wide busy={saving}
              dirty={lines.some((l) => l.qty !== '' || l.files.length > 0) || files.length > 0 || (!load && lines.length > 0)}
              footer={(
@@ -240,17 +254,6 @@ export default function ReceiptModal({ load, products, onClose, onSaved }: {
                 ))}
               </div>
             </Field>
-            {source === 'supplier' && (
-              <Field label="Yetkazib beruvchi">
-                <Select value={supplierId} onChange={(v) => {
-                  if (v === supplierId) return;
-                  if (lines.length && !window.confirm("Yetkazib beruvchi o'zgarsa, kiritilgan mahsulotlar tozalanadi. Davom etilsinmi?")) return;
-                  setSupplierId(v); setLines([]);
-                }}
-                        options={suppliers.map((s) => ({ value: s.id, label: `${s.label} (${s.hint})` }))}
-                        placeholder="Tanlang" invalid={tried && !supplierId} searchable />
-              </Field>
-            )}
             {source === 'return' && (
               <Field label="Kim qaytardi">
                 <Select value={employeeId} onChange={setEmployeeId} invalid={tried && !employeeId} searchable
@@ -337,19 +340,23 @@ export default function ReceiptModal({ load, products, onClose, onSaved }: {
               </div>
             );
           })}
-          {(
+          <div className={cn('grid gap-2', source === 'supplier' && otherLoads.length ? 'sm:grid-cols-2' : '')}>
             <button type="button" className="btn-ghost border-2 border-dashed border-primary/30 text-primary w-full !py-3"
-                    onClick={() => {
-                      if (!load && source === 'supplier' && !supplierId) { setTried(true); toast.error('Avval yetkazib beruvchini tanlang'); return; }
-                      setPicking('new');
-                    }}>
+                    onClick={() => setPicking('new')}>
               <Plus size={18} /> Mahsulot qo'shish
             </button>
-          )}
-          {!load && source === 'supplier' && (
+            {source === 'supplier' && otherLoads.length > 0 && (
+              <button type="button" className="btn-ghost border-2 border-dashed border-warning/40 text-warning w-full !py-3"
+                      onClick={() => setAddingLoad(true)}>
+                <Truck size={18} /> Kutilayotgan yukni qo'shish ({otherLoads.length})
+              </button>
+            )}
+          </div>
+          {source === 'supplier' && (
             <p className="text-[11px] text-ink-soft flex gap-1.5">
               <AlertTriangle size={12} className="shrink-0 mt-0.5" />
-              Ta'minot kiritgan yuk «Kutilayotgan yuklar»da turadi — uni o'sha yerdan qabul qiling. Bu yerda xaridsiz kelgan mahsulot yoziladi.
+              Bitta partiyada turli yetkazib beruvchilarning mahsulotlari bo'lishi mumkin — har bir qatorda
+              o'z yetkazib beruvchisi ko'rsatiladi. Ta'minot kiritgan xaridlarni «Kutilayotgan yukni qo'shish» bilan qo'shing.
             </p>
           )}
         </div>
@@ -397,12 +404,28 @@ export default function ReceiptModal({ load, products, onClose, onSaved }: {
         )}
       </Sheet>
 
+      {addingLoad && (
+        <Sheet title="Kutilayotgan yukni partiyaga qo'shish" icon={<Truck size={18} />} onClose={() => setAddingLoad(false)}>
+          <div className="space-y-2">
+            {otherLoads.map((g) => (
+              <button key={g.key} type="button" onClick={() => addLoad(g)}
+                      className="w-full text-left rounded-button border border-primary/30 bg-primary/[0.03] p-3 hover:bg-primary/[0.06]">
+                <div className="font-semibold">{g.supplier_name}</div>
+                <div className="text-xs text-ink-soft">{formatDateTime(g.created_at)} · {g.created_by_name || '—'}</div>
+                <div className="text-sm text-ink-soft mt-1">
+                  {g.lines.filter((ln) => !usedTx.has(ln.taminot_tx_id)).map((ln) => `${ln.product_name} — ${formatQty(ln.qty, ln.unit)}`).join(' · ')}
+                </div>
+              </button>
+            ))}
+          </div>
+        </Sheet>
+      )}
       {picking && (
         <ProductPicker products={pickable} onPick={choose} onClose={() => setPicking(null)}
                        onCreate={() => { setCreating(picking); setPicking(null); }} />
       )}
       {creating && (
-        <NewProductSheet supplierId={effSupplier || undefined} suppliers={suppliers}
+        <NewProductSheet suppliers={suppliers}
                          onClose={() => setCreating(null)}
                          onCreated={(p) => {
                            setExtra((x) => [...x, p]);

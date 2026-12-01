@@ -92,7 +92,7 @@ class ReceiptCreate(BaseModel):
     client_uuid: Optional[uuid.UUID] = None   # idempotency key (one per opened form)
     doc_date: Optional[date] = None           # IGNORED: a kirim is always dated today
     source: ReceiptSource
-    supplier_id: Optional[uuid.UUID] = None
+    supplier_id: Optional[uuid.UUID] = None   # IGNORED: each line's supplier is its product's
     employee_id: Optional[uuid.UUID] = None
     delivered_by: Optional[str] = Field(None, max_length=255)
     note: Optional[str] = Field(None, max_length=2000)
@@ -161,6 +161,7 @@ class DocLineOut(BaseModel):
     product_id: uuid.UUID
     product_name: str
     unit: str
+    supplier_name: Optional[str] = None      # the product's supplier (lines may differ)
     qty: float                       # counted / issued / counted (count)
     expected_qty: Optional[float] = None   # receipt: from purchase; count: system qty
     diff: Optional[float] = None           # receipt: qty-expected; count: counted-system

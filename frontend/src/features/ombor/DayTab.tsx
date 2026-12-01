@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn';
 import { formatQty } from '@/lib/format';
 import Card from '@/components/ui/Card';
 import { DocCard } from './DocCards';
-import { DayPicker, Skeleton, Stat } from './ui';
+import { DayPicker, Skeleton, SummaryBar } from './ui';
 import { ProductCardModal } from './TurnoverTab';
 import {
   dayBadge, dayTitle, fmtTotals, isoDate, sumTotals,
@@ -54,15 +54,11 @@ export default function DayTab({ onOpen, onOpenDoc }: {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
-        <Stat icon={<ArrowDownLeft size={18} />} label="Kirim" value={`${rc.length} ta`}
-              sub={fmtTotals(sumTotals(rc.map((d) => d.totals)))} accent="text-success" />
-        <Stat icon={<ArrowUpRight size={18} />} label="Chiqim" value={`${is.length} ta`}
-              sub={fmtTotals(sumTotals(is.map((d) => d.totals)))} accent="text-danger" />
-        <Stat icon={<AlertTriangle size={18} />} label="Farq bilan kelgan" value={`${diffs} ta`}
-              accent={diffs ? 'text-warning' : undefined} />
-        <Stat icon={<ClipboardList size={18} />} label="Harakatlangan mahsulot" value={`${moved.length} xil`} />
-      </div>
+      <SummaryBar items={[
+        { label: 'Kirim', value: `${rc.length} ta`, sub: fmtTotals(sumTotals(rc.map((d) => d.totals))), cls: 'text-success' },
+        { label: 'Chiqim', value: `${is.length} ta`, sub: fmtTotals(sumTotals(is.map((d) => d.totals))), cls: 'text-danger' },
+        { label: 'Farq bilan', value: `${diffs} ta`, sub: `${moved.length} xil mahsulot`, cls: diffs ? 'text-warning' : undefined },
+      ]} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <Card title={<span className="flex items-center gap-2 text-success"><ArrowDownLeft size={18} /> Kirim ({receipts.data?.length ?? 0})</span>}>

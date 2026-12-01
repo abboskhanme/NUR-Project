@@ -342,3 +342,20 @@ export function DayHeader({ iso, children }: { iso: string; children?: ReactNode
     </div>
   );
 }
+
+/** One slim card with a few figures side by side — instead of a pile of stat cards. */
+export function SummaryBar({ items }: {
+  items: { label: string; value: ReactNode; sub?: ReactNode; cls?: string }[];
+}) {
+  return (
+    <div className="card !p-0 grid divide-x divide-black/5" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+      {items.map((it) => (
+        <div key={it.label} className="px-3 py-2.5 sm:px-4 sm:py-3 min-w-0">
+          <div className="text-[11px] sm:text-xs text-ink-soft truncate">{it.label}</div>
+          <div className={cn('text-base sm:text-xl font-bold leading-tight break-words', it.cls)}>{it.value}</div>
+          {it.sub && <div className="text-[10px] sm:text-xs text-ink-soft break-words">{it.sub}</div>}
+        </div>
+      ))}
+    </div>
+  );
+}
