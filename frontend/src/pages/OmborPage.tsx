@@ -140,7 +140,7 @@ export default function OmborPage() {
       {tab === 'issues' && <IssuesTab onOpen={openDocObj} onNew={() => setIssuing(true)} canWrite={canWrite} />}
       {tab === 'turnover' && <TurnoverTab onOpenDoc={openDoc} />}
       {tab === 'counts' && <CountsTab onOpen={openDocObj} onNew={() => setCreatingCount(true)} canWrite={canWrite} />}
-      {tab === 'reports' && <ReportsTab products={products} onOpenDoc={openDoc} />}
+      {tab === 'reports' && <ReportsTab products={products} onOpenDoc={openDoc} showReconcile={!!summary?.pending_enabled} />}
 
       {/* Phone/tablet: thumb-reach action bar */}
       {canWrite && (
@@ -327,6 +327,8 @@ function ReceiptsTab({ pending, onReceive, onOpen, onNew, canWrite }: {
   const live = data.filter((d) => d.status === 'confirmed');
   return (
     <div className="space-y-3">
+      {/* Pending loads exist only when OMBOR_PENDING_LOADS is on (off by default) */}
+      {pending.length > 0 && (
       <Card title={<span className="flex items-center gap-2"><Truck size={18} className="text-primary" /> Kutilayotgan yuklar ({pending.length})</span>}>
         {pending.length === 0 ? (
           <p className="text-sm text-ink-soft">Hamma yuk qabul qilingan. Ta'minot yangi xarid kiritsa — shu yerda paydo bo'ladi.</p>
@@ -353,8 +355,9 @@ function ReceiptsTab({ pending, onReceive, onOpen, onNew, canWrite }: {
           </div>
         )}
       </Card>
+      )}
       <Card title="Kirim hujjatlari — kunlar bo'yicha" action={canWrite ? (
-        <button className="btn-ghost border border-black/10 !py-1.5" onClick={onNew}><PackagePlus size={16} /> Boshqa kirim</button>
+        <button className="btn-ghost border border-black/10 !py-1.5" onClick={onNew}><PackagePlus size={16} /> Yangi kirim</button>
       ) : undefined}>
         <div className="flex flex-wrap items-center gap-2 mb-3">
           <MonthPicker month={m.month} year={m.year} onChange={m.set} />

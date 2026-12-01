@@ -51,11 +51,13 @@ def alerts(monkeypatch):
     return sent
 
 
-async def _go_live(db_engine, at: datetime | None = None):
+async def _go_live(db_engine, at: datetime | None = None, pending: bool = True):
     from app.models.system import SystemSetting
     async with _session(db_engine)() as db:
         at = at or (datetime.now(timezone.utc) - timedelta(minutes=1))
         db.add(SystemSetting(key="OMBOR_STARTED_AT", value=at.isoformat()))
+        # most tests exercise the (optional) Ta'minot → pending-load flow
+        db.add(SystemSetting(key="OMBOR_PENDING_LOADS", value="ha" if pending else "yo'q"))
         await db.commit()
 
 
@@ -658,6 +660,23 @@ async def test_one_batch_from_several_suppliers(client, db_engine, alerts):
     r = await c.post(f"{API}/receipts", json={"source": "supplier", "lines": [
         {"product_id": a["id"], "taminot_tx_id": tx, "qty": 1}]})
     assert r.status_code == 422
+
+
+async def test_pending_loads_are_off_by_default(client, db_engine, alerts):
+    """No separate ta'minotchi: a purchase in Ta'minot qarzlari is money only and never
+    appears as a pending load; goods are entered directly as a kirim."""
+    from app.models.system import SystemSetting
+    c, sp, a, _, _ = await _setup(client, db_engine)
+    async with _session(db_engine)() as db:
+        (await db.get(SystemSetting, "OMBOR_PENDING_LOADS")).value = None
+        await db.commit()
+    await _buy(c, sp, [(a, 5)])
+    assert (await c.get(f"{API}/pending")).json() == []
+    summ = (await c.get(f"{API}/summary")).json()
+    assert summ["pending_enabled"] is False and summ["pending_loads"] == 0
+    assert await _stock(c, a) == 0
+    r = await c.post(f"{API}/receipts", json={"source": "supplier", "lines": [{"product_id": a["id"], "qty": 5}]})
+    assert r.status_code == 201 and await _stock(c, a) == 5
 
 
 def test_migration_module_loads():

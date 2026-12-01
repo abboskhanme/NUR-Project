@@ -41,6 +41,7 @@ class CurrencyAmount(BaseModel):
 
 class OmborSummary(BaseModel):
     live: bool
+    pending_enabled: bool = False             # Ta'minot purchases → pending loads (off by default)
     started_at: Optional[datetime] = None
     products: int
     low: int

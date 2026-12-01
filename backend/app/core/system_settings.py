@@ -195,6 +195,12 @@ CATALOG: tuple[SettingItem, ...] = (
              "(USD kunlik kurs bo'yicha so'mga o'giriladi). Bo'sh — 5 000 000.",
     ),
     SettingItem(
+        "OMBOR_PENDING_LOADS", "«Kutilayotgan yuk» bosqichi", "ombor", local=True,
+        type="select", options=("yo'q", "ha"),
+        help="«ha» — «Ta'minot qarzlari»da yozilgan xarid omborchi sanab qabul qilishini "
+             "kutadi. «yo'q» (sukut) — tovar to'g'ridan-to'g'ri «Ta'minot → Kirim»da yoziladi.",
+    ),
+    SettingItem(
         "OMBOR_STARTED_AT", "Kirim-chiqim ishga tushgan vaqt", "ombor",
         hidden=True, local=True,
         help="Migratsiya yozadi. Shundan keyingi Ta'minot xaridlari "

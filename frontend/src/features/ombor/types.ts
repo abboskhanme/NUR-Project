@@ -37,6 +37,7 @@ export interface OmborSummary {
   stock_value: CurrencyAmount[];
   pending_loads: number;
   pending_old: number;
+  pending_enabled: boolean;
   receipts_today: number;
   issues_today: number;
   draft_counts: number;

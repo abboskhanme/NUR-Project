@@ -28,6 +28,7 @@ logger = logging.getLogger(__name__)
 
 KEY_STARTED = "OMBOR_STARTED_AT"
 KEY_ALERTS = "OMBOR_ALERTS_ENABLED"
+KEY_PENDING = "OMBOR_PENDING_LOADS"
 KEY_ISSUE_LIMIT = "OMBOR_ALERT_ISSUE_UZS"
 DEFAULT_ISSUE_LIMIT_UZS = Decimal("5000000")
 QTY = Decimal("0.001")
@@ -67,6 +68,13 @@ async def started_at(db: AsyncSession) -> Optional[datetime]:
         logger.error("OMBOR_STARTED_AT noto'g'ri formatda: %r", raw)
         return None
     return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
+async def pending_enabled(db: AsyncSession) -> bool:
+    """Do Ta'minot-qarzlari purchases become «pending loads» for the omborchi?
+    Off by default (user, 2026-12-02): there is no separate ta'minotchi — goods are
+    entered directly as one kirim; the debt menu is money only."""
+    return as_bool((await get_values(db, KEY_PENDING))[KEY_PENDING], default=False)
 
 
 # ---------------------------------------------------------------------------

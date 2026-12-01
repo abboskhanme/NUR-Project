@@ -45,9 +45,10 @@ function Period({ from, to, setFrom, setTo }: {
   );
 }
 
-export default function ReportsTab({ products, onOpenDoc }: {
+export default function ReportsTab({ products, onOpenDoc, showReconcile }: {
   products: StockRow[];
   onOpenDoc: (type: 'receipt' | 'issue' | 'count', id: string) => void;
+  showReconcile?: boolean;   // only meaningful with the Ta'minot → pending-load flow
 }) {
   const [sub, setSub] = useState<Sub>('moves');
   const [from, setFrom] = useState(daysAgo(30));
@@ -61,7 +62,7 @@ export default function ReportsTab({ products, onOpenDoc }: {
         { key: 'employees', label: "Xodimlar bo'yicha" },
         { key: 'norm', label: 'Norma vs fakt' },
         { key: 'shortage', label: 'Kamomad' },
-        { key: 'reconcile', label: "Ta'minot ↔ Ombor" },
+        ...(showReconcile ? [{ key: 'reconcile' as Sub, label: "Ta'minot ↔ Ombor" }] : []),
       ]} />
       <Period from={from} to={to} setFrom={setFrom} setTo={setTo} />
       {sub === 'moves' && <Moves products={products} period={period} onOpenDoc={onOpenDoc} />}

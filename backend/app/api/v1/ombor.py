@@ -446,6 +446,7 @@ async def summary(db: DB):
         OmborCount.status == "draft"))).scalar_one()
     return OmborSummary(
         live=started is not None, started_at=started, products=len(rows),
+        pending_enabled=await svc.pending_enabled(db),
         low=sum(1 for r in rows if r.status == "low"),
         out=sum(1 for r in rows if r.status == "out"),
         stock_value=_totals((r.currency, Decimal(str(r.value))) for r in rows),
@@ -496,6 +497,8 @@ async def stock_export(db: DB, scope: Optional[str] = Query(None, pattern="^(ich
 # ---------------------------------------------------------------------------
 async def _pending(db: AsyncSession, started: datetime, scope: Optional[str] = None,
                    older_than: Optional[datetime] = None) -> list[PendingLoad]:
+    if not await svc.pending_enabled(db):
+        return []
     received = select(OmborReceiptLine.taminot_tx_id).join(
         OmborReceipt, OmborReceipt.id == OmborReceiptLine.receipt_id
     ).where(OmborReceipt.status == "confirmed", OmborReceiptLine.taminot_tx_id.is_not(None))

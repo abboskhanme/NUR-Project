@@ -356,7 +356,7 @@ export default function ReceiptModal({ load, products, onClose, onSaved }: {
             <p className="text-[11px] text-ink-soft flex gap-1.5">
               <AlertTriangle size={12} className="shrink-0 mt-0.5" />
               Bitta partiyada turli yetkazib beruvchilarning mahsulotlari bo'lishi mumkin — har bir qatorda
-              o'z yetkazib beruvchisi ko'rsatiladi. Ta'minot kiritgan xaridlarni «Kutilayotgan yukni qo'shish» bilan qo'shing.
+              o'z yetkazib beruvchisi ko'rsatiladi.
             </p>
           )}
         </div>
