@@ -333,7 +333,7 @@ async def _docs_out(db: AsyncSession, doc_type: OwnerType, docs: list, with_line
             order_id=getattr(d, "order_id", None), order_code=orders.get(getattr(d, "order_id", None)),
             note=d.note, line_count=len(d.lines), totals=_totals(totals), shortage=_totals(shortage),
             has_discrepancy=discrepancy, attachment_count=atts.get(d.id, 0),
-            created_at=d.created_at, created_by_name=users.get(d.created_by_id),
+            created_at=d.created_at, created_by_id=d.created_by_id, created_by_name=users.get(d.created_by_id),
             confirmed_at=getattr(d, "confirmed_at", None),
             confirmed_by_name=users.get(getattr(d, "confirmed_by_id", None)),
             cancelled_at=d.cancelled_at, cancelled_by_name=users.get(d.cancelled_by_id),
@@ -794,6 +794,14 @@ async def create_issue(payload: IssueCreate, user: CurrentUser, db: DB, bg: Back
 # ---------------------------------------------------------------------------
 # Storno
 # ---------------------------------------------------------------------------
+def _not_own(user: User, created_by_id: Optional[uuid.UUID], what: str = "hujjatni") -> None:
+    """Separation of duties: whoever entered a document cannot undo it (nor remove
+    its evidence) — even holding ombor:approve. Only a true super-admin may."""
+    if created_by_id and created_by_id == user.id and not user.is_superadmin:
+        raise HTTPException(403, f"O'zingiz kiritgan {what} o'zingiz bekor qila olmaysiz — "
+                                 "buni rahbar (boshqa tasdiqlovchi) qiladi.")
+
+
 async def _check_reversal(db: AsyncSession, deltas: dict[uuid.UUID, Decimal],
                           prods: dict[uuid.UUID, TaminotProduct]) -> None:
     """deltas = change the storno would apply; refuse if any stock goes below 0."""
@@ -848,6 +856,7 @@ async def cancel_receipt(doc_id: uuid.UUID, payload: CancelIn, user: CurrentUser
     doc = await _load(db, OmborReceipt, doc_id, lock=True)
     if doc.status != "confirmed":
         raise HTTPException(409, "Hujjat allaqachon bekor qilingan")
+    _not_own(user, doc.created_by_id, "kirimni")
     await _cancel(db, user, doc, "receipt", payload.reason, lambda ln: -ln.qty)
     await db.commit()
     out = await _one_out(db, "receipt", OmborReceipt, doc_id)
@@ -860,6 +869,7 @@ async def cancel_issue(doc_id: uuid.UUID, payload: CancelIn, user: CurrentUser, 
     doc = await _load(db, OmborIssue, doc_id, lock=True)
     if doc.status != "confirmed":
         raise HTTPException(409, "Hujjat allaqachon bekor qilingan")
+    _not_own(user, doc.created_by_id, "chiqimni")
     await _cancel(db, user, doc, "issue", payload.reason, lambda ln: ln.qty)
     await db.commit()
     out = await _one_out(db, "issue", OmborIssue, doc_id)
@@ -1051,6 +1061,8 @@ async def cancel_count(doc_id: uuid.UUID, payload: CancelIn, user: CurrentUser, 
         raise HTTPException(409, "Allaqachon bekor qilingan")
     was_confirmed = doc.status == "confirmed"
     if was_confirmed:
+        _not_own(user, doc.created_by_id, "inventarizatsiyani")
+    if was_confirmed:
         await _cancel(db, user, doc, "count", payload.reason, lambda ln: -ln.diff)
     else:
         doc.status = "cancelled"
@@ -1122,11 +1134,16 @@ async def get_attachment(att_id: uuid.UUID, db: DB):
 
 
 @router.delete("/attachments/{att_id}", status_code=204, dependencies=[APPROVE])
-async def delete_attachment(att_id: uuid.UUID, db: DB):
-    """Only approvers — an attachment is evidence."""
+async def delete_attachment(att_id: uuid.UUID, user: CurrentUser, db: DB):
+    """Only approvers — an attachment is evidence — and never the person who
+    uploaded it or entered its document."""
     att = (await db.execute(select(OmborAttachment).where(OmborAttachment.id == att_id))).scalar_one_or_none()
     if not att:
         raise HTTPException(404, "Fayl topilmadi")
+    _not_own(user, att.uploaded_by_id, "faylni")
+    owner = _OWNER_MODEL[att.owner_type]
+    creator = (await db.execute(select(owner.created_by_id).where(owner.id == att.owner_id))).scalar_one_or_none()
+    _not_own(user, creator, "hujjat faylini")
     key = att.storage_key
     await db.delete(att)
     await db.commit()

@@ -201,6 +201,7 @@ class DocOut(BaseModel):
     has_discrepancy: bool = False
     attachment_count: int = 0
     created_at: datetime
+    created_by_id: Optional[uuid.UUID] = None
     created_by_name: Optional[str] = None
     confirmed_at: Optional[datetime] = None
     confirmed_by_name: Optional[str] = None

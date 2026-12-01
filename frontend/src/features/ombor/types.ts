@@ -117,6 +117,7 @@ export interface Doc {
   has_discrepancy: boolean;
   attachment_count: number;
   created_at: string;
+  created_by_id?: string | null;
   created_by_name?: string | null;
   confirmed_at?: string | null;
   confirmed_by_name?: string | null;

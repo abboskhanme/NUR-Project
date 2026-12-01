@@ -72,7 +72,8 @@ async def _setup(client, db_engine, *, live=True, min_qty=0):
     """Admin client, an ichki supplier with two products, one employee."""
     if live:
         await _go_live(db_engine)
-    admin = await _user(db_engine, ALL)
+    # super-admin: the "cannot undo your own document" rule is tested separately
+    admin = await _user(db_engine, ALL, superadmin=True)
     c = _auth(client, admin)
     sp = (await c.post(f"{TAM}/suppliers", json={"scope": "ichki", "name": "Metall"})).json()
     a = (await c.post(f"{TAM}/products", json={
@@ -592,6 +593,36 @@ async def test_taminot_cannot_archive_a_received_purchase(client, db_engine, ale
     assert r.status_code == 409 and rc["code"] in r.json()["detail"]
     await c.post(f"{API}/receipts/{rc['id']}/cancel", json={"reason": "xato yuk"})
     assert (await c.delete(f"{TAM}/transactions/{tx}")).status_code == 204
+
+
+async def test_nobody_undoes_their_own_document(client, db_engine, alerts):
+    """Separation of duties: the person who entered a kirim/chiqim cannot storno it
+    or delete its evidence, even holding ombor:approve; another approver can."""
+    c, sp, a, _, emp = await _setup(client, db_engine)
+    await _buy(c, sp, [(a, 5)])
+    await _receive_all(c, sp)
+    clerk = await _user(db_engine, ["ombor:read", "ombor:write", "ombor:approve"])   # like production_manager on prod
+    boss = await _user(db_engine, ["ombor:read", "ombor:approve"])
+
+    cl = _auth(client, clerk)
+    rc = (await cl.post(f"{API}/receipts", json={"source": "other", "note": "topildi",
+                                                 "lines": [{"product_id": a["id"], "qty": 2}]})).json()
+    att = (await cl.post(f"{API}/receipt/{rc['id']}/attachments",
+                         files={"file": ("dalil.jpg", b"\xff\xd8\xff", "image/jpeg")})).json()
+    iss = (await cl.post(f"{API}/issues", json={"employee_id": str(emp), "purpose": "production",
+                                                "lines": [{"product_id": a["id"], "qty": 1}]})).json()
+    for url in (f"{API}/receipts/{rc['id']}/cancel", f"{API}/issues/{iss['id']}/cancel"):
+        r = await cl.post(url, json={"reason": "o'zim o'chiraman"})
+        assert r.status_code == 403 and "rahbar" in r.json()["detail"]
+    assert (await cl.delete(f"{API}/attachments/{att['id']}")).status_code == 403
+    assert await _stock(cl, a) == 6
+
+    bs = _auth(client, boss)
+    assert (await bs.post(f"{API}/issues/{iss['id']}/cancel", json={"reason": "rahbar tekshirdi"})).status_code == 200
+    assert (await bs.delete(f"{API}/attachments/{att['id']}")).status_code == 204
+    assert (await bs.post(f"{API}/receipts/{rc['id']}/cancel", json={"reason": "rahbar tekshirdi"})).status_code == 200
+    detail = (await bs.get(f"{API}/receipts/{rc['id']}")).json()
+    assert detail["created_by_id"] == str(clerk.id) and detail["status"] == "cancelled"
 
 
 def test_migration_module_loads():

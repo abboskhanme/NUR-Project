@@ -94,6 +94,7 @@ export default function CountModal({ id, onClose }: { id: string; onClose: () =>
   const { can } = usePermissions();
   const canWrite = can('ombor:write');
   const canApprove = can('ombor:approve');
+  const { user, isSuperadmin } = usePermissions();
   const [values, setValues] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Set<string>>(new Set());   // lines edited here, not yet saved
   const dirty = touched.size > 0;
@@ -287,7 +288,8 @@ export default function CountModal({ id, onClose }: { id: string; onClose: () =>
             })}
           </div>
           {visible.length === 0 && <div className="text-sm text-ink-soft text-center py-6">Hech narsa topilmadi</div>}
-          {canApprove && doc.status !== 'cancelled' && (
+          {canApprove && doc.status !== 'cancelled'
+            && !(doc.status === 'confirmed' && doc.created_by_id === user?.id && !isSuperadmin) && (
             cancelling ? (
               <div className="rounded-button border border-danger/30 bg-danger/5 p-3 space-y-2">
                 <div className="text-sm font-semibold text-danger">

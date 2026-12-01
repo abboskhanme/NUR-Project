@@ -26,6 +26,9 @@ export default function DocDetailModal({ docType, id, onClose }: {
   const qc = useQueryClient();
   const { can } = usePermissions();
   const canApprove = can('ombor:approve');
+  const { user, isSuperadmin } = usePermissions();
+  // Whoever entered the document cannot undo it or remove its evidence (backend enforces too)
+  const ownDoc = (d?: Doc) => !!d && !!user && d.created_by_id === user.id && !isSuperadmin;
   const canWrite = can('ombor:write');
   const [reason, setReason] = useState('');
   const [storno, setStorno] = useState(false);
@@ -81,7 +84,7 @@ export default function DocDetailModal({ docType, id, onClose }: {
   return (
     <Sheet title={doc ? `${TITLE[docType]} ${doc.code}` : TITLE[docType]} icon={<FileText size={18} />}
            onClose={onClose} wide
-           footer={doc && doc.status === 'confirmed' && canApprove && !storno ? (
+           footer={doc && doc.status === 'confirmed' && canApprove && !ownDoc(doc) && !storno ? (
              <button className="btn-ghost text-danger border border-danger/30" onClick={() => setStorno(true)}>
                <Undo2 size={16} /> Storno
              </button>
@@ -140,7 +143,7 @@ export default function DocDetailModal({ docType, id, onClose }: {
                 </div>
                 {(l.attachments?.length ?? 0) > 0 && (
                   <div className="flex flex-wrap gap-2 mt-2">
-                    {l.attachments!.map((a) => <MediaTile key={a.id} a={a} size={72} onOpen={setViewing} onDelete={canApprove ? removeAtt : undefined} />)}
+                    {l.attachments!.map((a) => <MediaTile key={a.id} a={a} size={72} onOpen={setViewing} onDelete={canApprove && !ownDoc(doc) ? removeAtt : undefined} />)}
                   </div>
                 )}
               </div>
@@ -152,7 +155,7 @@ export default function DocDetailModal({ docType, id, onClose }: {
               <Paperclip size={14} /> Umumiy rasm / video / nakladnoy ({doc.attachments?.length ?? 0})
             </div>
             <div className="flex flex-wrap gap-2">
-              {(doc.attachments ?? []).map((a) => <MediaTile key={a.id} a={a} onOpen={setViewing} onDelete={canApprove ? removeAtt : undefined} />)}
+              {(doc.attachments ?? []).map((a) => <MediaTile key={a.id} a={a} onOpen={setViewing} onDelete={canApprove && !ownDoc(doc) && a.uploaded_by_name !== user?.full_name ? removeAtt : undefined} />)}
             </div>
             {canWrite && doc.status !== 'cancelled' && (
               <div className="mt-2 space-y-2">
