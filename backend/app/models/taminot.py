@@ -50,6 +50,8 @@ class TaminotSupplier(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "taminot_suppliers"
 
     scope: Mapped[str] = mapped_column(String(10), nullable=False, index=True)
+    # 20261202_04: ichki/tashqi merged into one Ta'minot — the original scope of merged rows
+    legacy_scope: Mapped[Optional[str]] = mapped_column(String(10))
     name: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
     phone: Mapped[Optional[str]] = mapped_column(String(50))
     note: Mapped[Optional[str]] = mapped_column(Text)
@@ -72,6 +74,8 @@ class TaminotProduct(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
     # Ta'minot turi: "ichki" / "tashqi"
     scope: Mapped[str] = mapped_column(String(10), nullable=False, index=True)
+    # 20261202_04: ichki/tashqi merged into one Ta'minot — the original scope of merged rows
+    legacy_scope: Mapped[Optional[str]] = mapped_column(String(10))
     supplier_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("taminot_suppliers.id", ondelete="RESTRICT"),
@@ -172,6 +176,8 @@ class TaminotPurchaseList(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "taminot_purchase_lists"
 
     scope: Mapped[str] = mapped_column(String(10), nullable=False, index=True)
+    # 20261202_04: ichki/tashqi merged into one Ta'minot — the original scope of merged rows
+    legacy_scope: Mapped[Optional[str]] = mapped_column(String(10))
     supplier_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("taminot_suppliers.id", ondelete="CASCADE"),

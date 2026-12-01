@@ -31,12 +31,11 @@ export default function TurnoverTab({ onOpenDoc }: {
   const now = new Date();
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [year, setYear] = useState(now.getFullYear());
-  const [scope, setScope] = useState('');
   const [search, setSearch] = useState('');
   const [all, setAll] = useState(false);
   const [card, setCard] = useState<TurnoverRow | null>(null);
   const [from, to] = monthRange(year, month);
-  const params = { date_from: from, date_to: to, scope: scope || undefined, include_zero: all || undefined };
+  const params = { date_from: from, date_to: to, include_zero: all || undefined };
 
   const { data, isLoading } = useQuery<TurnoverReport>({
     queryKey: ['ombor', 'turnover', params],
@@ -52,14 +51,10 @@ export default function TurnoverTab({ onOpenDoc }: {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <MonthPicker month={month} year={year} onChange={(m, y) => { setMonth(m); setYear(y); }} />
-        <div className="w-36">
-          <Select value={scope} onChange={setScope} allowEmpty emptyLabel="Ichki + tashqi" placeholder="Ichki + tashqi"
-                  options={[{ value: 'ichki', label: 'Ichki' }, { value: 'tashqi', label: 'Tashqi' }]} />
-        </div>
         {can('ombor:export') && (
           <button className="btn-ghost border border-black/10"
                   onClick={() => downloadFile('/ombor/reports/turnover/export.xlsx', `ombor-aylanma-${from}_${to}.xlsx`,
-                    { date_from: from, date_to: to, scope: scope || undefined }).catch(() => toast.error('Xatolik'))}>
+                    { date_from: from, date_to: to }).catch(() => toast.error('Xatolik'))}>
             <FileSpreadsheet size={16} /> Excel
           </button>
         )}
@@ -93,7 +88,7 @@ export default function TurnoverTab({ onOpenDoc }: {
                   <div className="flex justify-between gap-2">
                     <div className="min-w-0">
                       <div className="font-medium truncate">{r.name}</div>
-                      <div className="text-xs text-ink-soft truncate">{r.supplier_name} · {r.scope}</div>
+                      <div className="text-xs text-ink-soft truncate">{r.supplier_name}</div>
                     </div>
                     <div className="text-right shrink-0">
                       <div className="font-bold tabular-nums">{formatQty(r.closing, r.unit)}</div>
@@ -197,7 +192,7 @@ export function ProductCardModal({ row, from, to, onClose, onOpenDoc }: {
 
   return (
     <Sheet title={row.name} icon={<Package size={18} />} onClose={onClose} wide>
-      <div className="text-xs text-ink-soft">{row.supplier_name} · {row.scope} · {formatMoney(row.unit_price, row.currency)}/{row.unit}</div>
+      <div className="text-xs text-ink-soft">{row.supplier_name} · {formatMoney(row.unit_price, row.currency)}/{row.unit}</div>
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
         <Cell label="Boshlang'ich" value={formatQty(row.opening, row.unit)} />
         <Cell label="Kirim" value={signed(row.receipt)} cls="text-success" />

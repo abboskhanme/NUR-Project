@@ -32,7 +32,7 @@ Super-admin role:
 
 ## Hozirgi modul va verb'lar
 
-**Modullar:** `dashboard`, `users`, `customers`, `customer_calls`, `orders`, `products`, `costing`, `inventory`, `production`, `service`, `finance`, `hr`, `supply_ichki`, `supply_tashqi`, `ombor`, `reports`, `telegram`, `debts`, `targets`, `leads`, `shipping`, `settings`
+**Modullar:** `dashboard`, `users`, `customers`, `customer_calls`, `orders`, `products`, `costing`, `inventory`, `production`, `service`, `finance`, `hr`, `supply_ichki` (Ta'minot qarzlari), `supply_tashqi` (2026-12-02 dan ishlatilmaydi), `ombor`, `reports`, `telegram`, `debts`, `targets`, `leads`, `shipping`, `settings`
 
 **Verb'lar:** `read`, `write`, `delete`, `approve`, `export`
 

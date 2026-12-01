@@ -2,7 +2,7 @@ import {
   LayoutDashboard, ShoppingCart, Users, Package, Wrench, Wallet,
   UserSquare2, Truck, BarChart3, Settings, ShieldCheck, ListOrdered, Warehouse,
   Coins, PackageOpen, Factory, Building2, Globe, Target, Sparkles, ServerCog, Calculator,
-  Send, Bot, PhoneCall, ClipboardCheck,
+  Send, Bot, PhoneCall, Banknote,
   type LucideIcon,
 } from 'lucide-react';
 import { usePermissions } from '@/lib/permissions';
@@ -43,11 +43,10 @@ export function useNavItems(): NavItem[] {
     { to: '/finance', label: 'Moliya', icon: Wallet, module: 'finance' },
     { to: '/debts', label: 'Bizning qarzlar', icon: Coins, module: 'debts' },
     { to: '/hr', label: 'Xodimlar', icon: UserSquare2, module: 'hr' },
-    { to: '/supply', label: "Ta'minot", icon: Truck, children: [
-      { to: '/supply/ichki', label: 'Ichki taʼminot', icon: Building2, module: 'supply_ichki' },
-      { to: '/supply/tashqi', label: 'Tashqi taʼminot', icon: Globe, module: 'supply_tashqi' },
-    ] },
-    { to: '/ombor', label: 'Kirim-chiqim', icon: ClipboardCheck, module: 'ombor' },
+    // Ta'minot = kirim-chiqim (one common supply, no ichki/tashqi);
+    // supplier money (purchases on credit, payments) is a separate menu.
+    { to: '/ombor', label: "Ta'minot", icon: Truck, module: 'ombor' },
+    { to: '/supply/ichki', label: "Ta'minot qarzlari", icon: Banknote, module: 'supply_ichki' },
     { to: '/reports', label: 'Hisobotlar', icon: BarChart3, module: 'reports' },
     { to: '/users', label: 'Foydalanuvchilar', icon: ShieldCheck, module: 'users' },
     { to: '/settings', label: 'Sozlamalar', icon: Settings },

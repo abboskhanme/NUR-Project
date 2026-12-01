@@ -1,6 +1,11 @@
 # SPEC — Kirim-chiqim (ombor nazorati)
 
-Status: approved by user 2026-12-01. Module key: `ombor`. Menu: **Kirim-chiqim** (`/ombor`).
+Status: approved by user 2026-12-01. Module key: `ombor`. Menu: **Ta'minot** (`/ombor`; was «Kirim-chiqim»).
+
+2026-12-02 (user): ichki/tashqi split removed — one common Ta'minot (migration 20261202_04 merges «tashqi»
+into «ichki», origin kept in `legacy_scope`). The old Ta'minot page stays only for supplier money as
+**Ta'minot qarzlari** (`/supply/ichki`, module `supply_ichki`). A kirim is one batch (partiya) that may mix
+suppliers; it is always dated today, needs ≥ 1 photo, and its author cannot undo it.
 
 ## Why
 Parts and materials (zapchast, metall, nasos, gorelka, kraska...) are not tracked

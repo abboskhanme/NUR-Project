@@ -12,32 +12,22 @@ import ConfirmModal from '@/components/ui/ConfirmModal';
 import { Field, QtyInput, Sheet, Skeleton } from './ui';
 import { errMsg, parseQty, type Doc, type LookupItem } from './types';
 
-/** Start a count: which products (scope / supplier / all) and who is responsible. */
+/** Start a count: one button — every product of the warehouse; responsible is optional. */
 export function CountCreateModal({ onClose, onCreated }: {
   onClose: () => void;
   onCreated: (doc: Doc) => void;
 }) {
-  const [scope, setScope] = useState('');
-  const [supplierId, setSupplierId] = useState('');
   const [responsible, setResponsible] = useState('');
-  const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const { data: employees = [] } = useQuery<LookupItem[]>({
     queryKey: ['ombor', 'lookups', 'employees'],
     queryFn: () => api.get('/ombor/lookups/employees').then((r) => r.data),
   });
-  const { data: suppliers = [] } = useQuery<LookupItem[]>({
-    queryKey: ['ombor', 'lookups', 'suppliers'],
-    queryFn: () => api.get('/ombor/lookups/suppliers').then((r) => r.data),
-  });
 
   async function create() {
     setBusy(true);
     try {
-      const { data } = await api.post<Doc>('/ombor/counts', {
-        scope: scope || null, supplier_id: supplierId || null,
-        responsible_employee_id: responsible || null, note: note.trim() || null,
-      });
+      const { data } = await api.post<Doc>('/ombor/counts', { responsible_employee_id: responsible || null });
       toast.success(`${data.code} ochildi — ${data.line_count} ta mahsulot`);
       onCreated(data);
     } catch (e) {
@@ -48,38 +38,21 @@ export function CountCreateModal({ onClose, onCreated }: {
   }
 
   return (
-    <Sheet title="Yangi inventarizatsiya" icon={<ClipboardList size={18} />} onClose={onClose}
+    <Sheet title="Inventarizatsiya" icon={<ClipboardList size={18} />} onClose={onClose} busy={busy}
            footer={(
              <>
                <button className="btn-ghost" onClick={onClose}>Bekor qilish</button>
-               <button className="btn-primary flex-1 sm:flex-none" disabled={busy} onClick={create}>Boshlash</button>
+               <button className="btn-primary flex-1 sm:flex-none" disabled={busy} onClick={create}>Sanoqni boshlash</button>
              </>
            )}>
       <p className="text-sm text-ink-soft">
-        Tanlangan mahsulotlar ro'yxati ochiladi. Ularni sanab, haqiqiy sonini kiritasiz — sanash davomida
-        saqlab borish mumkin. Tasdiqlanganda farq qoldiqqa yoziladi, kamomad mas'ul xodim nomiga tushadi.
+        Ombordagi barcha mahsulotlar ro'yxati ochiladi. Har birini sanab, haqiqiy sonini yozasiz — sanash
+        davomida saqlab borsa bo'ladi. Tasdiqlanganda farq qoldiqqa yoziladi.
       </p>
-      <Field label="Ta'minot turi">
-        <div className="grid grid-cols-3 gap-1.5">
-          {[['', 'Hammasi'], ['ichki', 'Ichki'], ['tashqi', 'Tashqi']].map(([v, l]) => (
-            <button key={v} type="button" onClick={() => { setScope(v); setSupplierId(''); }}
-                    className={cn('rounded-button border px-2 py-2 text-sm font-medium',
-                      scope === v ? 'border-primary bg-primary text-white' : 'border-black/10 hover:bg-black/5')}>
-              {l}
-            </button>
-          ))}
-        </div>
-      </Field>
-      <Field label="Yetkazib beruvchi (ixtiyoriy)">
-        <Select value={supplierId} onChange={setSupplierId} allowEmpty emptyLabel="— hammasi —" placeholder="— hammasi —"
-                options={suppliers.filter((s) => !scope || s.hint === scope).map((s) => ({ value: s.id, label: s.label }))} />
-      </Field>
-      <Field label="Mas'ul xodim (kamomad kimga yoziladi)">
-        <Select value={responsible} onChange={setResponsible} allowEmpty emptyLabel="— ko'rsatilmagan —" placeholder="— ko'rsatilmagan —" searchable
+      <Field label="Mas'ul xodim (ixtiyoriy — kamomad shu odam nomiga yoziladi)">
+        <Select value={responsible} onChange={setResponsible} allowEmpty emptyLabel="— ko'rsatilmagan —"
+                placeholder="— ko'rsatilmagan —" searchable
                 options={employees.map((e) => ({ value: e.id, label: e.hint ? `${e.label} — ${e.hint}` : e.label }))} />
-      </Field>
-      <Field label="Izoh">
-        <input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Masalan: oylik sanoq, 1-sklad" />
       </Field>
     </Sheet>
   );

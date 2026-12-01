@@ -334,8 +334,9 @@ async def test_turnover_report(client, db_engine, alerts):
     """opening + kirim − chiqim ± inventarizatsiya = closing; storno nets out of its column."""
     from app.models.ombor import OmborMovement
 
+    from app.services.ombor_service import today as tashkent_today
     c, sp, a, _, emp = await _setup(client, db_engine)
-    today = date.today()
+    today = tashkent_today()   # documents are dated in Tashkent time, not UTC
     # Earlier history: 7 pieces received 10 days ago (before the period)
     async with _session(db_engine)() as db:
         db.add(OmborMovement(product_id=uuid.UUID(a["id"]), qty=Decimal("7"), kind="receipt",

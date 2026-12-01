@@ -75,7 +75,7 @@ export default function OmborPage() {
     <div className="space-y-4 pb-20 md:pb-0">
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold">Kirim-chiqim</h1>
+          <h1 className="text-xl sm:text-2xl font-bold">Ta'minot</h1>
           <p className="text-sm text-ink-soft">Har bir detal — kim olib keldi, kim sanadi, kimga berildi</p>
         </div>
         {canWrite && (
@@ -207,16 +207,15 @@ function StockTab({ products, loading, onOpenDoc }: {
   });
   const onPhoto = can('ombor:write') ? () => qc.invalidateQueries({ queryKey: ['ombor', 'stock'] }) : undefined;
   const [search, setSearch] = useState('');
-  const [scope, setScope] = useState('');
   const [status, setStatus] = useState('');
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
     const rank = { out: 0, low: 1, ok: 2, none: 3 } as const;
     return products
       .filter((p) => (!q || p.name.toLowerCase().includes(q) || (p.supplier_name ?? '').toLowerCase().includes(q))
-        && (!scope || p.scope === scope) && (!status || p.status === status))
+        && (!status || p.status === status))
       .sort((a, b) => rank[a.status] - rank[b.status] || a.name.localeCompare(b.name));
-  }, [products, search, scope, status]);
+  }, [products, search, status]);
 
   return (
     <Card title={`Tovar va zapchastlar ro'yxati (${products.length})`} action={can('ombor:write') ? (
@@ -233,15 +232,13 @@ function StockTab({ products, loading, onOpenDoc }: {
           <input placeholder="Mahsulot yoki yetkazib beruvchi..." value={search} onChange={(e) => setSearch(e.target.value)}
                  className="bg-transparent outline-none flex-1 text-sm min-w-0" />
         </div>
-        <div className="grid grid-cols-2 gap-2 w-full sm:w-auto">
-          <Select value={scope} onChange={setScope} allowEmpty emptyLabel="Ichki + tashqi" placeholder="Ichki + tashqi"
-                  options={[{ value: 'ichki', label: 'Ichki' }, { value: 'tashqi', label: 'Tashqi' }]} />
+        <div className="w-full sm:w-44">
           <Select value={status} onChange={setStatus} allowEmpty emptyLabel="Barcha holat" placeholder="Barcha holat"
                   options={[{ value: 'low', label: 'Kam qoldi' }, { value: 'out', label: 'Tugagan' }, { value: 'ok', label: 'Yetarli' }]} />
         </div>
         {can('ombor:export') && (
           <button className="btn-ghost border border-black/10"
-                  onClick={() => downloadFile('/ombor/stock/export.xlsx', 'ombor-qoldiq.xlsx', { scope: scope || undefined }).catch(() => toast.error('Xatolik'))}>
+                  onClick={() => downloadFile('/ombor/stock/export.xlsx', 'ombor-qoldiq.xlsx', {}).catch(() => toast.error('Xatolik'))}>
             <FileSpreadsheet size={16} /> Excel
           </button>
         )}
@@ -255,7 +252,7 @@ function StockTab({ products, loading, onOpenDoc }: {
                 <ProductThumb id={p.product_id} v={p.photo_v} size={48} onUploaded={onPhoto} />
                 <div className="min-w-0 flex-1">
                   <div className="font-medium truncate">{p.name}</div>
-                  <div className="text-xs text-ink-soft truncate">{p.supplier_name} · {p.scope}</div>
+                  <div className="text-xs text-ink-soft truncate">{p.supplier_name}</div>
                 </div>
                 <div className="text-right shrink-0">
                   <div className={cn('font-bold tabular-nums', p.status === 'out' ? 'text-danger' : p.status === 'low' ? 'text-warning' : '')}>
@@ -285,7 +282,7 @@ function StockTab({ products, loading, onOpenDoc }: {
                         <span>{p.name}{p.archived && <span className="text-xs text-ink-soft"> (arxiv)</span>}</span>
                       </div>
                     </td>
-                    <td className="py-2 pr-3 text-ink-soft">{p.supplier_name} · {p.scope}</td>
+                    <td className="py-2 pr-3 text-ink-soft">{p.supplier_name}</td>
                     <td className="py-2 pr-3 text-right tabular-nums font-semibold">{formatQty(p.qty, p.unit)}</td>
                     <td className="py-2 pr-3 text-right tabular-nums text-ink-soft">{p.min_qty ? formatQty(p.min_qty) : '—'}</td>
                     <td className="py-2 pr-3 text-right tabular-nums">{formatMoney(p.value, p.currency)}</td>
@@ -340,7 +337,7 @@ function ReceiptsTab({ pending, onReceive, onOpen, onNew, canWrite }: {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="font-semibold truncate">{l.supplier_name}</div>
-                    <div className="text-xs text-ink-soft">{formatDateTime(l.created_at)} · {l.created_by_name || '—'} · {l.scope}</div>
+                    <div className="text-xs text-ink-soft">{formatDateTime(l.created_at)} · {l.created_by_name || '—'}</div>
                   </div>
                   {canWrite && (
                     <button className="btn-primary !px-3 !py-2 shrink-0" onClick={() => onReceive(l)}>

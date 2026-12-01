@@ -65,8 +65,10 @@ function RequireSuperadmin({ children }: { children: React.ReactNode }) {
 function RequireTaminot({ children }: { children: React.ReactNode }) {
   const { scope } = useParams();
   const { canModule } = usePermissions();
-  if (scope !== 'ichki' && scope !== 'tashqi') return <Navigate to="/" replace />;
-  if (!canModule(`supply_${scope}`)) return <Navigate to="/" replace />;
+  // 20261202_04: one common Ta'minot — old «tashqi» links open the single page
+  if (scope === 'tashqi') return <Navigate to="/supply/ichki" replace />;
+  if (scope !== 'ichki') return <Navigate to="/" replace />;
+  if (!canModule('supply_ichki')) return <Navigate to="/" replace />;
   return <>{children}</>;
 }
 
@@ -74,7 +76,6 @@ function RequireTaminot({ children }: { children: React.ReactNode }) {
 function SupplyIndexRedirect() {
   const { canModule } = usePermissions();
   if (canModule('supply_ichki')) return <Navigate to="/supply/ichki" replace />;
-  if (canModule('supply_tashqi')) return <Navigate to="/supply/tashqi" replace />;
   return <Navigate to="/" replace />;
 }
 

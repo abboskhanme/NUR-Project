@@ -67,7 +67,7 @@ interface TxLog {
 
 const CURRENCY_LABEL: Record<string, string> = { UZS: "so'm", USD: 'dollar' };
 const SCOPE_META: Record<string, { title: string; icon: typeof Building2 }> = {
-  ichki: { title: 'Ichki taʼminot', icon: Building2 },
+  ichki: { title: 'Taʼminot qarzlari', icon: Building2 },
   tashqi: { title: 'Tashqi taʼminot', icon: Globe },
 };
 /** Harakat turlarining hisobotdagi ko'rinishi. */
@@ -370,28 +370,7 @@ export default function TaminotPage() {
         ))}
       </div>
 
-      {/* Ombor ogohlantirishi — kam qolgan/tugagan mahsulotlar doim ko'rinib turadi */}
-      {(s?.low_stock_count || s?.out_of_stock_count) ? (
-        <button
-          onClick={() => setTab('stock')}
-          className="w-full text-left rounded-card border border-danger/30 bg-danger/[0.07] px-4 py-3 flex items-center gap-3 hover:bg-danger/10 transition">
-          <div className="w-9 h-9 rounded-button bg-danger/15 text-danger flex items-center justify-center shrink-0">
-            <AlertTriangle size={18} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="font-semibold text-danger">Ombor diqqat talab qiladi</div>
-            <div className="text-sm text-danger/80">
-              {[
-                s.out_of_stock_count ? `${s.out_of_stock_count} ta mahsulot tugagan` : null,
-                s.low_stock_count ? `${s.low_stock_count} ta mahsulot kam qoldi` : null,
-              ].filter(Boolean).join(' · ')}
-            </div>
-          </div>
-          <span className="text-sm font-medium text-danger flex items-center gap-1 shrink-0">
-            <span className="hidden sm:inline">Ko'rish</span> <ChevronRight size={15} />
-          </span>
-        </button>
-      ) : null}
+      {/* Stock warnings now live in Ta'minot (kirim-chiqim); this page is about money */}
 
       {/* Tabs */}
       <div className="flex items-center justify-between flex-wrap gap-3">
@@ -399,20 +378,12 @@ export default function TaminotPage() {
           {([
             ['suppliers', 'Yetkazib beruvchilar'],
             ['products', 'Mahsulotlar'],
-            ['stock', 'Ombor'],
             ['reports', 'Hisobotlar'],
           ] as const).map(([key, label]) => (
             <button key={key} onClick={() => setTab(key)}
               className={cn('px-2.5 sm:px-3 py-1.5 rounded-button text-xs sm:text-sm font-medium transition flex items-center gap-1.5',
                 tab === key ? 'bg-primary text-white' : 'bg-black/5 text-ink-soft hover:bg-black/10')}>
               {label}
-              {/* Kam qolgan/tugagan mahsulotlar soni */}
-              {key === 'stock' && attentionCount > 0 && (
-                <span className={cn('px-1.5 py-0.5 rounded-full text-[10px] font-bold',
-                  tab === key ? 'bg-white/20 text-white' : 'bg-danger/15 text-danger')}>
-                  {attentionCount}
-                </span>
-              )}
             </button>
           ))}
         </div>

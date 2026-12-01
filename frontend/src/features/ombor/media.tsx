@@ -476,7 +476,7 @@ export function NewProductSheet({ supplierId, suppliers, onClose, onCreated }: {
       </div>
       {!supplierId && suppliers && (
         <Field label="Yetkazib beruvchi">
-          <Select value={sup} onChange={setSup} options={suppliers.map((s) => ({ value: s.id, label: `${s.label} (${s.hint})` }))} placeholder="Tanlang" />
+          <Select value={sup} onChange={setSup} options={suppliers.map((s) => ({ value: s.id, label: s.label }))} placeholder="Tanlang" />
         </Field>
       )}
       <Field label="O'lchov birligi">
