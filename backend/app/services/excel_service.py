@@ -160,3 +160,50 @@ def receivables_workbook(items: Sequence[dict]) -> bytes:
         Col("Qoldiq", lambda r: r.get("balance_uzs"), kind="money"),
     ]
     return build_xlsx("Qarzdorlik", columns, list(items))
+
+
+# --------------------------------------------------------------------------- #
+#  Mijozlar bilan bog'lanish (tahlil jadvali)
+# --------------------------------------------------------------------------- #
+CALL_STATUS_LABELS = {
+    "not_called": "Qo'ng'iroq qilinmagan", "called": "Qilindi",
+    "no_answer": "Ko'tarmadi", "callback": "Qayta qo'ng'iroq",
+}
+CALL_SOURCE_LABELS = {
+    "instagram": "Instagram", "youtube": "YouTube", "telegram": "Telegram",
+    "referral": "Tanish-tavsiya", "other": "Boshqa", "unknown": "Esida yo'q",
+}
+_COAL_PERIOD = {"day": "sutkasiga", "month": "oyiga"}
+_DIRECTION = {"right": "O'ng", "left": "Chap"}
+
+
+def _coal_text(r: Any) -> Optional[str]:
+    if r.coal_amount is None:
+        return None
+    amount = Decimal(str(r.coal_amount)).normalize()
+    return f"{amount:f} kg {_COAL_PERIOD.get(r.coal_period or '', '')}".strip()
+
+
+def customer_calls_workbook(rows: Sequence[Any]) -> bytes:
+    columns = [
+        Col("Sana", lambda r: r.order_date, kind="date"),
+        Col("Buyurtma", lambda r: r.order_code, width=14),
+        Col("Mijoz", lambda r: r.customer_name, width=26),
+        Col("Telefon", lambda r: r.phone, width=17),
+        Col("Telefon 2", lambda r: r.phone2, width=17),
+        Col("Viloyat", lambda r: r.region, width=16),
+        Col("Manzil", lambda r: r.address, width=30),
+        Col("Qozon", lambda r: r.product_name, width=22),
+        Col("Yo'nalish", lambda r: _DIRECTION.get(r.bunker_direction or ""), width=10),
+        Col("ID", lambda r: r.unit_uid, width=12),
+        Col("Holat", lambda r: CALL_STATUS_LABELS.get(r.status, r.status), width=20),
+        Col("Manba", lambda r: CALL_SOURCE_LABELS.get(r.source or "")),
+        Col("Baho", lambda r: r.rating, kind="int"),
+        Col("Ko'mir rasxodi", _coal_text, width=18),
+        Col("Ko'mir izohi", lambda r: r.coal_note, width=28),
+        Col("Izoh", lambda r: r.note, width=36),
+        Col("Kim qo'ng'iroq qildi", lambda r: r.called_by_name, width=20),
+        Col("Qachon", lambda r: (r.called_at.strftime("%d.%m.%Y %H:%M")
+                                 if r.called_at else None), width=17),
+    ]
+    return build_xlsx("Bog'lanish", columns, list(rows))

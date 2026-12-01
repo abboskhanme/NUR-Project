@@ -5,7 +5,7 @@ import {
   X, Check, ShieldCheck, Sparkles, Lock, ShieldAlert,
   Users, ShoppingCart, Package, Warehouse, Wrench, Wallet,
   UserSquare2, BarChart3, Settings, Send, UserCog, Coins, PackageOpen, Factory,
-  Building2, Globe, Target, LayoutDashboard,
+  Building2, Globe, Target, LayoutDashboard, PhoneCall,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { api } from '@/api/client';
@@ -33,6 +33,7 @@ const MODULE_ICONS: Record<Module, LucideIcon> = {
   dashboard: LayoutDashboard,
   users: UserCog,
   customers: Users,
+  customer_calls: PhoneCall,
   orders: ShoppingCart,
   products: Package,
   costing: Calculator,
@@ -113,6 +114,7 @@ export default function RoleModal({
     dashboard: 'Bosh sahifa',
     users: 'Foydalanuvchilar',
     customers: 'Mijozlar',
+    customer_calls: "Mijozlar bilan bog'lanish",
     orders: 'Sotuv',
     products: 'Mahsulotlar',
     costing: 'Tannarx',

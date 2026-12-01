@@ -28,3 +28,8 @@ Decisions made without asking the user (question budget).
 - [2026-11-23] Ishbay/KPI: separate menu or HR? -> new "Ishbay / KPI" tab inside Ishlab chiqarish (`/production/kpi`, `production:*` perms) -> production manager keeps the daily log; HR already marks the Yig'uv group
 - [2026-11-23] KPI feeds HR salary? -> NO, standalone tally for now -> user: "hozircha oylikka ta'sir qilmasin"
 - [2026-11-23] Rate price change vs past days -> each entry stores its own unit_price; rates are archived, never deleted; wrong entries are voided (soft) -> past totals never shift
+- [2026-12-01] Mijozlar bilan bog'lanish: which sales count? -> main-product order items of every non-rejected order (new/ready/delivered), period by order_date (same as Sotuv) -> rejected orders are not sales; additional products (turba...) are not boilers
+- [2026-12-01] Call result key -> (order_id, N-th boiler of the order), not order_item_id -> editing an order deletes and re-creates its items, which would wipe results
+- [2026-12-01] Coal consumption unit -> number in kg + "sutkasiga/oyiga" + free-text note; average shown per day (month / 30) and per month -> one unit is needed to average; anything else (qop, tonna) goes in the note
+- [2026-12-01] "Kim/qachon" stamp -> every save with a status other than "not called" stamps the saving user and time; back to "not called" clears it -> latest call is what callers need
+- [2026-12-01] Who gets the new `customer_calls` permission on deploy -> roles get the same verbs they hold on `orders` (migration 20261201_01); others via the role matrix -> the sales team does the calls; nothing is taken away from anyone

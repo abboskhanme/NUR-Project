@@ -2,7 +2,7 @@ import {
   LayoutDashboard, ShoppingCart, Users, Package, Wrench, Wallet,
   UserSquare2, Truck, BarChart3, Settings, ShieldCheck, ListOrdered, Warehouse,
   Coins, PackageOpen, Factory, Building2, Globe, Target, Sparkles, ServerCog, Calculator,
-  Send, Bot,
+  Send, Bot, PhoneCall,
   type LucideIcon,
 } from 'lucide-react';
 import { usePermissions } from '@/lib/permissions';
@@ -34,6 +34,7 @@ export function useNavItems(): NavItem[] {
     { to: '/queue', label: 'Navbat', icon: ListOrdered, module: 'orders' },
     { to: '/shipping', label: 'Yuk chiqarish', icon: PackageOpen, module: 'shipping' },
     { to: '/customers', label: 'Mijozlar', icon: Users, module: 'customers' },
+    { to: '/customer-calls', label: "Mijozlar bilan bog'lanish", icon: PhoneCall, module: 'customer_calls' },
     { to: '/products', label: 'Mahsulotlar', icon: Package, module: 'products' },
     { to: '/costing', label: 'Tannarx', icon: Calculator, module: 'costing' },
     { to: '/warehouse', label: 'Ombor', icon: Warehouse, module: 'inventory' },

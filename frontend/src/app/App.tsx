@@ -14,6 +14,7 @@ import OrderDetailPage from '@/pages/OrderDetailPage';
 import QueuePage from '@/pages/QueuePage';
 import CustomersPage from '@/pages/CustomersPage';
 import CustomerDetailPage from '@/pages/CustomerDetailPage';
+import CustomerCallsPage from '@/pages/CustomerCallsPage';
 import LeadsPage from '@/pages/LeadsPage';
 import WaBridgePage from '@/pages/WaBridgePage';
 import BotMenuPage from '@/pages/BotMenuPage';
@@ -129,6 +130,7 @@ export default function App() {
         <Route path="queue" element={<RequireModule module="orders"><QueuePage /></RequireModule>} />
         <Route path="customers" element={<RequireModule module="customers"><CustomersPage /></RequireModule>} />
         <Route path="customers/:customerId" element={<RequireModule module="customers"><CustomerDetailPage /></RequireModule>} />
+        <Route path="customer-calls" element={<RequireModule module="customer_calls"><CustomerCallsPage /></RequireModule>} />
         <Route path="leads" element={<RequireModule module="leads"><LeadsPage /></RequireModule>} />
         <Route path="wa-bridge" element={<RequireModule module="telegram"><WaBridgePage /></RequireModule>} />
         <Route path="bot-menu" element={<RequireModule module="telegram"><BotMenuPage /></RequireModule>} />

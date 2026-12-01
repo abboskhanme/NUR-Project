@@ -34,6 +34,7 @@ MODULES: list[str] = [
     "dashboard",   # Bosh sahifa (oylik KPI, eslatmalar, maqsad) — faqat ko'rish
     "users",       # Foydalanuvchilar va rollar
     "customers",   # Mijozlar
+    "customer_calls",  # Mijozlar bilan bog'lanish (qo'ng'iroq natijalari / tahlil jadvali)
     "orders",      # Sotuv buyurtmalari
     "products",    # Mahsulotlar va inventar
     "costing",     # Tannarx va foyda (mahsulot tarkibi — ichki materiallar)

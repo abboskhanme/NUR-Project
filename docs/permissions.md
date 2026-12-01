@@ -32,11 +32,27 @@ Super-admin role:
 
 ## Hozirgi modul va verb'lar
 
-**Modullar:** `users`, `customers`, `orders`, `products`, `service`, `finance`, `hr`, `supply`, `reports`, `telegram`, `settings`
+**Modullar:** `dashboard`, `users`, `customers`, `customer_calls`, `orders`, `products`, `costing`, `inventory`, `production`, `service`, `finance`, `hr`, `supply_ichki`, `supply_tashqi`, `reports`, `telegram`, `debts`, `targets`, `leads`, `shipping`, `settings`
 
 **Verb'lar:** `read`, `write`, `delete`, `approve`, `export`
 
 Ro'yxat: `backend/app/core/permissions.py` (MODULES, VERBS) va `frontend/src/lib/permissions.ts` (MODULES, VERBS) — har ikkalasini sinxron tutish kerak.
+
+### `customer_calls` — Mijozlar bilan bog'lanish (tahlil jadvali)
+
+Menyu: **Mijozlar bilan bog'lanish** (`/customer-calls`). Qozon olgan mijozlarga
+qo'ng'iroq natijalari (manba, baho, ko'mir rasxodi, izoh).
+
+| Ruxsat | Nima beradi |
+|---|---|
+| `customer_calls:read` (yoki modulning istalgan verb'i) | Jadval va statistikani ko'rish (`GET /api/v1/customer-calls`) |
+| `customer_calls:write` | Qo'ng'iroq natijasini yozish/o'zgartirish (`PUT /api/v1/customer-calls/{order_id}/{unit_no}`) |
+| `customer_calls:export` | Excelga eksport (`GET /api/v1/customer-calls/export.xlsx`) |
+
+Deploy'da (migratsiya `20261201_01`) `orders` modulida qaysi verb'lari bo'lgan rol
+`customer_calls` modulida ham shu verb'larni oladi (`orders:*` → `customer_calls:*`).
+Wildcard rollar (`*`, `*:read` ...) avtomatik qamrab olinadi. Qolgan rollarga —
+Foydalanuvchilar → Rollar matritsasidan beriladi.
 
 ## Yangi modul qo'shish
 

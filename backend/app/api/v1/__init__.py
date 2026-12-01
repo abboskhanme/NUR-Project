@@ -5,6 +5,7 @@ from app.api.v1 import (
     auth,
     users,
     customers,
+    customer_calls,
     products,
     costing,
     inventory,
@@ -35,6 +36,7 @@ api_router = APIRouter()
 api_router.include_router(auth.router, prefix="/auth", tags=["Auth"])
 api_router.include_router(users.router, prefix="/users", tags=["Users"])
 api_router.include_router(customers.router, prefix="/customers", tags=["Customers"])
+api_router.include_router(customer_calls.router, prefix="/customer-calls", tags=["Customer calls / Mijozlar bilan bog'lanish"])
 api_router.include_router(products.router, prefix="/products", tags=["Products"])
 api_router.include_router(costing.router, prefix="/costing", tags=["Costing / Tannarx"])
 api_router.include_router(inventory.router, prefix="/inventory", tags=["Warehouse / Ombor"])
