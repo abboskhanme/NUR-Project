@@ -76,7 +76,6 @@ export default function OmborPage() {
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold">Ta'minot</h1>
-          <p className="text-sm text-ink-soft">Har bir detal — kim olib keldi, kim sanadi, kimga berildi</p>
         </div>
         {canWrite && (
           <div className="hidden md:flex gap-2">
@@ -218,14 +217,9 @@ function StockTab({ products, loading, onOpenDoc }: {
   }, [products, search, status]);
 
   return (
-    <Card title={`Tovar va zapchastlar ro'yxati (${products.length})`} action={can('ombor:write') ? (
+    <Card title={`Mahsulotlar (${products.length})`} action={can('ombor:write') ? (
       <button className="btn-primary !py-1.5" onClick={() => setCreating(true)}><Plus size={16} /> Yangi mahsulot</button>
     ) : undefined}>
-      <p className="text-xs text-ink-soft -mt-2 mb-3">
-        Barcha tovar va zapchastlar shu yerda: rasmi, qoldig'i, qiymati. Yangi mahsulot shu tugma orqali yoki
-        kirim paytida «Ro'yxatda yo'q — yangi mahsulot» orqali qo'shiladi. Rasm qo'yish uchun kichik rasmni bosing,
-        hamma kirim-chiqimini ko'rish uchun qatorni bosing.
-      </p>
       <div className="flex flex-wrap gap-2 mb-3">
         <div className="flex items-center gap-2 flex-1 min-w-[200px] bg-white border border-black/10 rounded-button px-3 py-2">
           <Search size={16} className="text-ink/40" />
@@ -356,7 +350,7 @@ function ReceiptsTab({ pending, onReceive, onOpen, onNew, canWrite }: {
         )}
       </Card>
       )}
-      <Card title="Kirim hujjatlari — kunlar bo'yicha" action={canWrite ? (
+      <Card title="Kirim hujjatlari" action={canWrite ? (
         <button className="btn-ghost border border-black/10 !py-1.5" onClick={onNew}><PackagePlus size={16} /> Yangi kirim</button>
       ) : undefined}>
         <div className="flex flex-wrap items-center gap-2 mb-3">
@@ -390,7 +384,7 @@ function IssuesTab({ onOpen, onNew, canWrite }: { onOpen: (d: Doc) => void; onNe
   });
   const live = data.filter((d) => d.status === 'confirmed');
   return (
-    <Card title="Chiqim hujjatlari — kunlar bo'yicha" action={canWrite ? (
+    <Card title="Chiqim hujjatlari" action={canWrite ? (
       <button className="btn-primary !py-1.5 hidden md:inline-flex" onClick={onNew}><PackageMinus size={16} /> Yangi chiqim</button>
     ) : undefined}>
       <div className="flex flex-wrap items-center gap-2 mb-3">
@@ -423,9 +417,6 @@ function CountsTab({ onOpen, onNew, canWrite }: { onOpen: (d: Doc) => void; onNe
     <Card title="Inventarizatsiya" action={canWrite ? (
       <button className="btn-primary !py-1.5" onClick={onNew}><ClipboardList size={16} /> Yangi sanoq</button>
     ) : undefined}>
-      <p className="text-xs text-ink-soft mb-3">
-        Omborni jismonan sanab, tizim bilan solishtirish. Sanovchilarga tizimdagi son ko'rinmaydi — ular ko'rganini yozadi.
-      </p>
       <DayGroupedDocs docs={data} loading={isLoading} onOpen={onOpen} empty="Inventarizatsiya hali o'tkazilmagan" />
     </Card>
   );

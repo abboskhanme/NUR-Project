@@ -45,11 +45,7 @@ export function CountCreateModal({ onClose, onCreated }: {
                <button className="btn-primary flex-1 sm:flex-none" disabled={busy} onClick={create}>Sanoqni boshlash</button>
              </>
            )}>
-      <p className="text-sm text-ink-soft">
-        Ombordagi barcha mahsulotlar ro'yxati ochiladi. Har birini sanab, haqiqiy sonini yozasiz — sanash
-        davomida saqlab borsa bo'ladi. Tasdiqlanganda farq qoldiqqa yoziladi.
-      </p>
-      <Field label="Mas'ul xodim (ixtiyoriy — kamomad shu odam nomiga yoziladi)">
+      <Field label="Mas'ul xodim (ixtiyoriy)">
         <Select value={responsible} onChange={setResponsible} allowEmpty emptyLabel="— ko'rsatilmagan —"
                 placeholder="— ko'rsatilmagan —" searchable
                 options={employees.map((e) => ({ value: e.id, label: e.hint ? `${e.label} — ${e.hint}` : e.label }))} />

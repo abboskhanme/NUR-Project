@@ -352,25 +352,17 @@ export default function ReceiptModal({ load, products, onClose, onSaved }: {
               </button>
             )}
           </div>
-          {source === 'supplier' && (
-            <p className="text-[11px] text-ink-soft flex gap-1.5">
-              <AlertTriangle size={12} className="shrink-0 mt-0.5" />
-              Bitta partiyada turli yetkazib beruvchilarning mahsulotlari bo'lishi mumkin — har bir qatorda
-              o'z yetkazib beruvchisi ko'rsatiladi.
-            </p>
-          )}
         </div>
 
         {/* ---- Evidence for the whole load ---- */}
         <div id="kirim-evidence" className={cn('rounded-card border p-3 space-y-2',
           tried && !hasPhoto ? 'border-danger bg-danger/5' : 'border-black/10')}>
           <div className="text-sm font-semibold">
-            Yukning umumiy rasmi, videosi, nakladnoy
+            Umumiy rasm / video
             <span className={cn('ml-2 badge', hasPhoto ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger')}>
               {hasPhoto ? 'Rasm bor ✓' : 'Kamida 1 ta rasm majburiy'}
             </span>
           </div>
-          <p className="text-xs text-ink-soft">Mashina, ochilgan yuk, nakladnoy — isbot sifatida saqlanadi (video 150 MB gacha).</p>
           {files.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {files.map((f, j) => <LocalTile key={j} file={f} onRemove={() => setFiles(files.filter((_, k) => k !== j))} />)}

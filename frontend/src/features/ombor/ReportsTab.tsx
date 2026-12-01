@@ -117,7 +117,6 @@ function Moves({ products, period, onOpenDoc }: {
           <FileSpreadsheet size={16} /> Excel
         </button>
       )}
-      {productId && <p className="text-xs text-ink-soft mb-2">Bitta mahsulot tanlanganda har qator yonida shu paytdagi qoldiq ko'rsatiladi.</p>}
       {isLoading ? <Skeleton /> : data.length === 0 ? <EmptyState title="Harakat yo'q" /> : (
         <>
           <div className="md:hidden space-y-2">
@@ -195,7 +194,6 @@ function Employees({ period }: { period: P }) {
   if (data.length === 0) return <Card><EmptyState title="Bu davrda chiqim yo'q" /></Card>;
   return (
     <div className="space-y-2">
-      <p className="text-xs text-ink-soft">Har bir xodimga berilgan detallar (qaytarilgani ayirilgan). Ustiga bosing — tafsilot.</p>
       {data.map((e) => (
         <div key={e.employee_id} className="card !p-0 overflow-hidden">
           <button type="button" onClick={() => setOpen(open === e.employee_id ? null : e.employee_id)}
@@ -286,9 +284,7 @@ function Norm({ period, products }: { period: P; products: StockRow[] }) {
             <Link2 size={14} /> {links ? 'Yopish' : 'Sozlash'}
           </button>
         )}>
-          {links ? <NormLinks products={products} /> : (
-            <p className="text-sm text-ink-soft">Tannarx tarkibidagi har bir material qaysi ombor mahsulotiga to'g'ri kelishini belgilang.</p>
-          )}
+          {links && <NormLinks products={products} />}
         </Card>
       )}
     </div>
@@ -352,9 +348,6 @@ function NormLinks({ products }: { products: StockRow[] }) {
   if (isLoading) return <Skeleton rows={3} />;
   return (
     <div className="space-y-2">
-      <p className="text-xs text-ink-soft">
-        Koeffitsient — tarkib birligini ombor birligiga o'giradi (masalan tarkibda 1 m², omborda «list» → 1 m² = 0.33 list).
-      </p>
       {data.map((m) => (
         <div key={m.material_id} className="rounded-button border border-black/10 p-3 grid grid-cols-1 sm:grid-cols-[1fr_1.4fr_110px] gap-2 items-center">
           <div className="text-sm">
@@ -444,7 +437,6 @@ function Reconcile({ period }: { period: P }) {
       )}
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <p className="text-xs text-ink-soft">Ta'minot «olib keldim» degan miqdor bilan omborchi sanagan miqdor.</p>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={onlyIssues} onChange={(e) => setOnlyIssues(e.target.checked)} />
             Faqat farqlilar

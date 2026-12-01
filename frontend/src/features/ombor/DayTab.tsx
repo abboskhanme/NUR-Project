@@ -77,7 +77,7 @@ export default function DayTab({ onOpen, onOpenDoc }: {
         </Card>
       </div>
 
-      <Card title="Mahsulotlar bo'yicha — shu kun">
+      <Card title="Mahsulotlar">
         {turnover.isLoading ? <Skeleton rows={3} /> : moved.length === 0 ? (
           <p className="text-sm text-ink-soft">Bu kuni hech bir mahsulot harakatlanmagan</p>
         ) : (
