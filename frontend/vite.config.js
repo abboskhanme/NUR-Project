@@ -20,7 +20,9 @@ export default defineConfig({
         },
         proxy: {
             '/api': {
-                target: 'http://localhost:8000',
+                // Docker: VITE_PROXY_TARGET=http://backend:8000 — the browser then calls
+                // the same origin (/api/v1), so a phone/tablet on the Wi-Fi works too.
+                target: process.env.VITE_PROXY_TARGET || 'http://localhost:8000',
                 changeOrigin: true,
             },
         },

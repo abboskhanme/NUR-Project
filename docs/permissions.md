@@ -32,7 +32,7 @@ Super-admin role:
 
 ## Hozirgi modul va verb'lar
 
-**Modullar:** `dashboard`, `users`, `customers`, `customer_calls`, `orders`, `products`, `costing`, `inventory`, `production`, `service`, `finance`, `hr`, `supply_ichki`, `supply_tashqi`, `reports`, `telegram`, `debts`, `targets`, `leads`, `shipping`, `settings`
+**Modullar:** `dashboard`, `users`, `customers`, `customer_calls`, `orders`, `products`, `costing`, `inventory`, `production`, `service`, `finance`, `hr`, `supply_ichki`, `supply_tashqi`, `ombor`, `reports`, `telegram`, `debts`, `targets`, `leads`, `shipping`, `settings`
 
 **Verb'lar:** `read`, `write`, `delete`, `approve`, `export`
 
@@ -53,6 +53,21 @@ Deploy'da (migratsiya `20261201_01`) `orders` modulida qaysi verb'lari bo'lgan r
 `customer_calls` modulida ham shu verb'larni oladi (`orders:*` → `customer_calls:*`).
 Wildcard rollar (`*`, `*:read` ...) avtomatik qamrab olinadi. Qolgan rollarga —
 Foydalanuvchilar → Rollar matritsasidan beriladi.
+
+### `ombor` — Kirim-chiqim (ombor nazorati)
+
+Menyu: **Kirim-chiqim** (`/ombor`). Har bir detal kirimi/chiqimi imzoli hujjat bilan (docs/SPEC.md).
+
+| Ruxsat | Nima beradi |
+|---|---|
+| `ombor:read` (yoki modulning istalgan verb'i) | Qoldiq, hujjatlar, hisobotlar |
+| `ombor:write` | Yukni qabul qilish (kirim), chiqim, inventarizatsiya qoralamasi, fayl biriktirish |
+| `ombor:approve` | Inventarizatsiyani tasdiqlash, storno, material↔mahsulot bog'lash; sanoqda tizim qoldig'ini ko'rish |
+| `ombor:export` | Excel (qoldiq, harakatlar) |
+
+Deploy'da (migratsiya `20261202_01`) hech bir rolga avtomatik BERILMAYDI (wildcard'lardan
+tashqari): ta'minotchi o'zi olib kelgan yukni o'zi tasdiqlamasligi kerak. Omborchi roliga
+`read+write`, rahbarga `read+approve+export` tavsiya etiladi.
 
 ## Yangi modul qo'shish
 

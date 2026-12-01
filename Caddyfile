@@ -8,6 +8,11 @@
     # Backend API — /api/* va /health backendga
     @api path /api/* /health
     handle @api {
+        # FastAPI spools a multipart body to disk BEFORE auth runs — cap it so an
+        # anonymous client cannot fill the droplet disk. Kirim-chiqim video ≤ 150 MB.
+        request_body {
+            max_size 160MB
+        }
         reverse_proxy backend:8000
     }
 

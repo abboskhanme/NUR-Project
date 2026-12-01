@@ -5,7 +5,7 @@ import {
   X, Check, ShieldCheck, Sparkles, Lock, ShieldAlert,
   Users, ShoppingCart, Package, Warehouse, Wrench, Wallet,
   UserSquare2, BarChart3, Settings, Send, UserCog, Coins, PackageOpen, Factory,
-  Building2, Globe, Target, LayoutDashboard, PhoneCall,
+  Building2, Globe, Target, LayoutDashboard, PhoneCall, ClipboardCheck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { api } from '@/api/client';
@@ -44,6 +44,7 @@ const MODULE_ICONS: Record<Module, LucideIcon> = {
   hr: UserSquare2,
   supply_ichki: Building2,
   supply_tashqi: Globe,
+  ombor: ClipboardCheck,
   reports: BarChart3,
   telegram: Send,
   debts: Coins,
@@ -125,6 +126,7 @@ export default function RoleModal({
     hr: 'Xodimlar',
     supply_ichki: "Ichki ta'minot",
     supply_tashqi: "Tashqi ta'minot",
+    ombor: 'Kirim-chiqim (ombor nazorati)',
     reports: 'Hisobotlar',
     telegram: 'Telegram',
     debts: 'Bizning qarzlar',

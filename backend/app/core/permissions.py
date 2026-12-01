@@ -45,6 +45,7 @@ MODULES: list[str] = [
     "hr",          # Xodimlar
     "supply_ichki",   # Ichki ta'minot (alohida lavozim)
     "supply_tashqi",  # Tashqi ta'minot (alohida lavozim)
+    "ombor",       # Kirim-chiqim (ombor nazorati) — har bir detal kirim/chiqimi
     "reports",     # Hisobotlar
     "telegram",    # Telegram bot
     "debts",       # Bizning qarzlar (mustaqil modul)

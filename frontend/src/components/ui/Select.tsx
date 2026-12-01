@@ -129,7 +129,8 @@ export default function Select({
 
       {open && style && createPortal(
         <>
-          <div className="fixed inset-0 z-[55]" onClick={close} />
+          {/* z-60 + portaled after #root: above any z-60 modal, below the popover */}
+          <div className="fixed inset-0 z-[60]" onClick={close} />
           <div ref={popRef} style={style}
                className="bg-card border border-black/10 rounded-xl shadow-xl overflow-hidden flex flex-col">
             {withSearch && (

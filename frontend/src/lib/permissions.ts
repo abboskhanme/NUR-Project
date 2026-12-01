@@ -17,7 +17,7 @@ import { useAuthStore } from '@/stores/auth';
 
 export const MODULES = [
   'dashboard', 'users', 'customers', 'customer_calls', 'orders', 'products', 'costing', 'inventory', 'production', 'service',
-  'finance', 'hr', 'supply_ichki', 'supply_tashqi', 'reports', 'telegram', 'debts', 'targets',
+  'finance', 'hr', 'supply_ichki', 'supply_tashqi', 'ombor', 'reports', 'telegram', 'debts', 'targets',
   'leads', 'shipping', 'settings',
 ] as const;
 

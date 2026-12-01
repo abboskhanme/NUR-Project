@@ -16,6 +16,7 @@ qilmaydi, shuning uchun har startda xavfsiz ishga tushiriladi:
 """
 import asyncio
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,6 +30,7 @@ from app import models  # noqa: E402,F401  — barcha jadvallar metadata'ga tush
 from app.db.base import Base  # noqa: E402
 from app.db.session import AsyncSessionLocal, engine  # noqa: E402
 from app.models.finance import Account  # noqa: E402
+from app.models.system import SystemSetting  # noqa: E402
 
 # 20260626_01 va 20260806_01 migratsiyalari bo'sh bazada yaratadigan kassalar
 DEFAULT_ACCOUNTS = (
@@ -53,6 +55,9 @@ async def _create_schema() -> bool:
         for name, currency, ledger, payment_type in DEFAULT_ACCOUNTS:
             db.add(Account(name=name, currency=currency, ledger=ledger,
                            payment_type=payment_type, balance=0))
+        # 20261202_01: Kirim-chiqim go-live stamp (empty DB → nothing to open)
+        db.add(SystemSetting(key="OMBOR_STARTED_AT",
+                             value=datetime.now(timezone.utc).isoformat()))
         await db.commit()
     await engine.dispose()
     return True

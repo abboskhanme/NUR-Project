@@ -43,6 +43,10 @@ from app.models.shipping import Shipment
 from app.models.production import ProductionRecord
 from app.models.piecework import PieceRate, PieceWork
 from app.models.customer_call import CustomerCall
+from app.models.ombor import (
+    OmborAttachment, OmborCount, OmborCountLine, OmborIssue, OmborIssueLine, OmborMovement,
+    OmborNormLink, OmborProductPhoto, OmborReceipt, OmborReceiptLine,
+)
 from app.models.lead import Lead, LeadEvent
 from app.models.wa_bridge import ChannelPost
 from app.models.bot_menu import BotMenuImage, BotMenuItem
@@ -100,6 +104,16 @@ __all__ = [
     "PieceRate",
     "PieceWork",
     "CustomerCall",
+    "OmborReceipt",
+    "OmborReceiptLine",
+    "OmborIssue",
+    "OmborIssueLine",
+    "OmborCount",
+    "OmborCountLine",
+    "OmborMovement",
+    "OmborAttachment",
+    "OmborNormLink",
+    "OmborProductPhoto",
     "Lead",
     "ChannelPost",
     "BotMenuItem",

@@ -42,6 +42,7 @@ GROUPS: dict[str, str] = {
     "erp_bot": "ERP Telegram boti",
     "wa_bridge": "Telegram → WhatsApp",
     "wa_ai": "WhatsApp AI yordamchisi",
+    "ombor": "Kirim-chiqim (ombor nazorati)",
     "general": "Umumiy",
 }
 
@@ -177,6 +178,27 @@ CATALOG: tuple[SettingItem, ...] = (
     SettingItem(
         "ERP_BOT_NOTIFY_NEW_ORDER", "Yangi buyurtmada darhol xabar", "erp_bot",
         local=True, type="select", options=("ha", "yo'q"),
+    ),
+
+    # --- Kirim-chiqim (ombor nazorati): Telegram ogohlantirishlari ---
+    # Xabarlar «ERP Telegram boti» orqali «Hisobot oluvchilar» ga yuboriladi.
+    SettingItem(
+        "OMBOR_ALERTS_ENABLED", "Ogohlantirishlar yoqilganmi", "ombor", local=True,
+        type="select", options=("ha", "yo'q"),
+        help="Kam/ortiq kelgan yuk, katta chiqim, kam qolgan detal, kamomad va "
+             "har qanday storno haqida botdan xabar boradi.",
+    ),
+    SettingItem(
+        "OMBOR_ALERT_ISSUE_UZS", "Katta chiqim chegarasi (so'm)", "ombor", local=True,
+        type="number", placeholder="5000000",
+        help="Bitta chiqim hujjatining qiymati shundan oshsa xabar boradi "
+             "(USD kunlik kurs bo'yicha so'mga o'giriladi). Bo'sh — 5 000 000.",
+    ),
+    SettingItem(
+        "OMBOR_STARTED_AT", "Kirim-chiqim ishga tushgan vaqt", "ombor",
+        hidden=True, local=True,
+        help="Migratsiya yozadi. Shundan keyingi Ta'minot xaridlari "
+             "«kutilayotgan yuk» bo'lib omborchi tasdiqlashini kutadi.",
     ),
 
     # --- Telegram kanal postini WhatsApp'ga ko'chirish ---

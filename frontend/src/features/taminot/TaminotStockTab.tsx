@@ -135,14 +135,6 @@ export default function TaminotStockTab({
                     </div>
                   </div>
 
-                  {/* Sarflash */}
-                  {canWrite && (
-                    <button onClick={(e) => { e.stopPropagation(); onAction(p, 'consume'); }}
-                            disabled={p.stock <= 0} title="Sarflash (ombordan chiqim)"
-                            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-button text-sm font-medium bg-warning/10 text-warning hover:bg-warning/20 transition disabled:opacity-40">
-                      <Minus size={15} /> <span className="hidden sm:inline">Sarflash</span>
-                    </button>
-                  )}
                 </div>
               );
             })}
@@ -153,9 +145,8 @@ export default function TaminotStockTab({
       <p className="text-[11px] text-ink-soft flex items-start gap-1.5">
         <PackageMinus size={12} className="mt-0.5 shrink-0" />
         <span>
-          Bu yerda faqat shu ta'minot bo'limi orqali kelgan mahsulotlar hisoblanadi —
-          asosiy «Ombor» bo'limiga aloqasi yo'q. Sarflash faqat qoldiqni kamaytiradi,
-          yetkazib beruvchining qarziga ta'sir qilmaydi.
+          Qoldiq «Kirim-chiqim» bo'limidan olinadi: olib kelingan yuk omborchi sanab
+          tasdiqlagandan keyin qo'shiladi, chiqim va inventarizatsiya ham o'sha yerda.
         </span>
       </p>
     </div>

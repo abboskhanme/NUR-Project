@@ -94,7 +94,11 @@ services:
     container_name: nur-frontend
     restart: unless-stopped
     environment:
-      VITE_API_BASE_URL: http://localhost:8011/api/v1
+      # Same-origin API through the Vite proxy: works on this Mac (localhost:5174)
+      # AND on a phone/tablet in the same Wi-Fi (http://<mac-ip>:5174), which
+      # «localhost:8011» never reaches. Camera/video upload is tested that way.
+      VITE_API_BASE_URL: /api/v1
+      VITE_PROXY_TARGET: http://backend:8000
     ports:
       # Host 5174 -> container 5173. 5173 boshqa loyiha (zinnur) tomonidan band
       # qilingani uchun ziddiyatdan qochamiz — postgres (5434) va backend (8011)

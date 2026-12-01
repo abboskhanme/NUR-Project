@@ -202,13 +202,6 @@ export default function TaminotFlow({
                         {/* [−] qoldiq [+] */}
                         <div className="shrink-0 flex items-center gap-1.5"
                              onClick={(e) => e.stopPropagation()}>
-                          {canWrite && (
-                            <button onClick={() => onProductAction(p, 'consume')}
-                                    disabled={p.stock <= 0} title="Sarflash (ombordan chiqim)"
-                                    className="w-8 h-8 shrink-0 rounded-button flex items-center justify-center bg-warning/10 text-warning hover:bg-warning/20 transition disabled:opacity-40">
-                              <Minus size={15} />
-                            </button>
-                          )}
                           <div className={cn(
                             'shrink-0 w-[100px] sm:w-[115px] rounded-button border px-2 py-1 text-center',
                             low ? 'border-danger/25 bg-danger/10' : 'border-black/[0.07] bg-black/[0.03]')}>
@@ -232,13 +225,6 @@ export default function TaminotFlow({
 
                         <div className="flex items-center gap-1 shrink-0 ml-auto"
                              onClick={(e) => e.stopPropagation()}>
-                          {canWrite && (
-                            <button onClick={() => onProductAction(p, 'stock')}
-                                    title="Qoldiqni to'g'rilash"
-                                    className="p-1.5 rounded hover:bg-black/5 text-ink-soft hover:text-primary">
-                              <ClipboardCheck size={15} />
-                            </button>
-                          )}
                           {canWrite && (
                             <button onClick={() => onEditProduct(p)} title="Tahrirlash"
                                     className="p-1.5 rounded hover:bg-black/5 text-ink-soft hover:text-primary">

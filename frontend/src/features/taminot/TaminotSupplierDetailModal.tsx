@@ -281,13 +281,6 @@ export default function TaminotSupplierDetailModal({
 
                         {/* [−] qoldiq [+] — chapda sarflash, o'ngda tez olib kelish */}
                         <div className="shrink-0 flex items-center gap-1.5">
-                          {canWrite && (
-                            <button onClick={() => setAction({ product: p, kind: 'consume' })}
-                                    disabled={p.stock <= 0} title="Sarflash (ombordan chiqim)"
-                                    className="w-8 h-8 shrink-0 rounded-button flex items-center justify-center bg-warning/10 text-warning hover:bg-warning/20 transition disabled:opacity-40">
-                              <Minus size={15} />
-                            </button>
-                          )}
                           <div className={cn('shrink-0 w-[100px] sm:w-[120px] rounded-button border px-2 sm:px-3 py-1.5 text-center',
                             low ? 'border-danger/25 bg-danger/10' : 'border-black/[0.07] bg-black/[0.03]')}>
                             <div className={cn('font-bold leading-tight', sm.value)}>
@@ -314,13 +307,6 @@ export default function TaminotSupplierDetailModal({
 
                         <div className="flex items-center gap-1 shrink-0 ml-auto">
                           {canWrite && (
-                            <button onClick={() => setAction({ product: p, kind: 'stock' })}
-                                    title="Qoldiqni to'g'rilash"
-                                    className="p-1.5 rounded hover:bg-black/5 text-ink-soft hover:text-primary">
-                              <ClipboardCheck size={15} />
-                            </button>
-                          )}
-                          {canWrite && (
                             <button onClick={() => setEditProduct(p)} title="Tahrirlash"
                                     className="p-1.5 rounded hover:bg-black/5 text-ink-soft hover:text-primary">
                               <Pencil size={15} />
@@ -331,7 +317,7 @@ export default function TaminotSupplierDetailModal({
                             <button onClick={() => setDelProduct(p)}
                                     disabled={p.stock > 0}
                                     title={p.stock > 0
-                                      ? `Omborda ${formatQty(p.stock, unit)} qoldiq bor — avval sarflang`
+                                      ? `Omborda ${formatQty(p.stock, unit)} qoldiq bor — avval «Kirim-chiqim»da chiqim yoki inventarizatsiya qiling`
                                       : "O'chirish"}
                                     className="p-1.5 rounded hover:bg-danger/10 text-ink-soft hover:text-danger disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-ink-soft disabled:cursor-not-allowed">
                               <Trash2 size={15} />

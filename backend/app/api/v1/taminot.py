@@ -36,6 +36,8 @@ from sqlalchemy.orm import selectinload
 from app.core.dependencies import CurrentUser
 from app.core.permissions import has_permission
 from app.db.session import get_db
+from app.models.ombor import OmborMovement, OmborReceipt, OmborReceiptLine
+from app.services import ombor_service
 from app.models.taminot import (
     TaminotProduct, TaminotPurchaseList, TaminotPurchaseListItem, TaminotSupplier,
     TaminotTransaction,
@@ -143,6 +145,15 @@ async def _aggregates(db: AsyncSession, product_ids: Optional[list[uuid.UUID]] =
             "last_consume_at": row.last_consume_at,
             "tx_count": row.tx_count or 0,
         }
+    # Kirim-chiqim live → the real qoldiq is the omborchi's ledger (counted and
+    # confirmed), not purchase − consume. See docs/SPEC.md.
+    if await ombor_service.started_at(db) is not None:
+        stock = await ombor_service.stock_map(db, product_ids)
+        for pid in set(out) | set(stock):
+            slot = out.setdefault(pid, {"tx_count": 0})
+            s = stock.get(pid, {})
+            slot["ombor_stock"] = _q(s.get("qty", 0))
+            slot["ombor_moves"] = s.get("moves", 0)
     return out
 
 
@@ -165,6 +176,10 @@ def _build_out(p: TaminotProduct, agg: dict,
     adjust_qty = agg.get("adjust_qty", 0.0)
     tx_count = agg.get("tx_count", 0)
     stock = round(in_qty - out_qty + adjust_qty, 3)
+    has_movement = tx_count > 0
+    if "ombor_stock" in agg:  # Kirim-chiqim is live — its ledger is the qoldiq
+        stock = agg["ombor_stock"]
+        has_movement = has_movement or agg.get("ombor_moves", 0) > 0
     min_qty = _q(p.min_qty)
     return TaminotProductOut(
         id=p.id,
@@ -186,7 +201,7 @@ def _build_out(p: TaminotProduct, agg: dict,
         adjust_qty=adjust_qty,
         stock=stock,
         stock_value=round(max(stock, 0.0) * _q(p.unit_price), 2),
-        stock_status=_stock_status(stock, min_qty, tx_count > 0),
+        stock_status=_stock_status(stock, min_qty, has_movement),
         last_consume_at=agg.get("last_consume_at"),
     )
 
@@ -194,9 +209,21 @@ def _build_out(p: TaminotProduct, agg: dict,
 async def _current_stock(db: AsyncSession, product_id: uuid.UUID) -> float:
     """Bitta mahsulotning joriy ombor qoldig'i."""
     agg = (await _aggregates(db, [product_id])).get(product_id, {})
+    if "ombor_stock" in agg:
+        return agg["ombor_stock"]
     return round(
         agg.get("in_qty", 0.0) - agg.get("out_qty", 0.0) + agg.get("adjust_qty", 0.0), 3
     )
+
+
+async def _refuse_if_ombor_live(db: AsyncSession) -> None:
+    """Once Kirim-chiqim is live, stock changes only through its signed documents."""
+    if await ombor_service.started_at(db) is not None:
+        raise HTTPException(
+            409,
+            "Qoldiq endi «Kirim-chiqim» bo'limida yuritiladi: chiqim — «Chiqim», "
+            "to'g'rilash — «Inventarizatsiya» orqali.",
+        )
 
 
 async def _get_product(db: AsyncSession, product_id: uuid.UUID,
@@ -463,6 +490,13 @@ async def delete_supplier(
     if txs:
         raise HTTPException(
             400, f"«{sp.name}» bo'yicha {txs} ta harakat tarixda bor — o'chirib bo'lmaydi",
+        )
+    receipts = (await db.execute(
+        select(func.count(OmborReceipt.id)).where(OmborReceipt.supplier_id == sp.id)
+    )).scalar_one()
+    if receipts:
+        raise HTTPException(
+            400, f"«{sp.name}» dan {receipts} ta ombor kirimi bor — o'chirib bo'lmaydi",
         )
     await db.delete(sp)
     await db.commit()
@@ -809,7 +843,10 @@ async def delete_product(
         select(func.count(TaminotTransaction.id))
         .where(TaminotTransaction.product_id == p.id)
     )).scalar_one()
-    if tx_count:
+    ombor_moves = (await db.execute(
+        select(func.count(OmborMovement.id)).where(OmborMovement.product_id == p.id)
+    )).scalar_one()
+    if tx_count or ombor_moves:
         await db.execute(
             sa_update(TaminotTransaction)
             .where(TaminotTransaction.product_id == p.id,
@@ -908,6 +945,7 @@ async def add_consume(
     """
     p = await _get_product(db, product_id)
     _require_scope(user, p.scope, "write")
+    await _refuse_if_ombor_live(db)
     stock = await _current_stock(db, product_id)
     qty = Decimal(str(payload.qty))
     if float(qty) > stock:
@@ -947,6 +985,7 @@ async def set_stock(
     """
     p = await _get_product(db, product_id)
     _require_scope(user, p.scope, "write")
+    await _refuse_if_ombor_live(db)
     stock = await _current_stock(db, product_id)
     delta = Decimal(str(payload.qty)) - Decimal(str(stock))
     if delta == 0:
@@ -990,6 +1029,16 @@ async def delete_transaction(
     _require_scope(user, sp.scope, "delete")
     if tx.deleted_at is not None:
         raise HTTPException(400, "Bu yozuv allaqachon arxivda")
+    if tx.kind == "purchase":
+        received = (await db.execute(
+            select(OmborReceipt.number)
+            .join(OmborReceiptLine, OmborReceiptLine.receipt_id == OmborReceipt.id)
+            .where(OmborReceiptLine.taminot_tx_id == tx.id, OmborReceipt.status == "confirmed")
+        )).scalar_one_or_none()
+        if received is not None:
+            raise HTTPException(
+                409, f"Bu xaridni omborchi K-{received:06d} bilan qabul qilgan — o'chirib bo'lmaydi. "
+                     "Xato bo'lsa, avval Kirim-chiqim'da kirimni storno qildiring.")
     tx.deleted_at = datetime.now(timezone.utc)
     tx.deleted_by_id = user.id
     await db.commit()
